@@ -58,3 +58,5 @@ export default function Error({
     </div>
   );
 }
+
+// Sprint check: sprint-1 item 2
