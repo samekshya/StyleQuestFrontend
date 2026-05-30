@@ -8,3 +8,5 @@ export default function Loading() {
     </div>
   );
 }
+
+// Sprint check: sprint-1 item 5
