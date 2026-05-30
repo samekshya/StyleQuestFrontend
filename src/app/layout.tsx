@@ -61,3 +61,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+// Sprint check: sprint-1 item 4
