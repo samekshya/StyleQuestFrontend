@@ -715,3 +715,5 @@ export default function Home() {
     </main>
   );
 }
+
+// Sprint check: sprint-1 item 7
