@@ -32,3 +32,5 @@ export default function NotFound() {
     </div>
   );
 }
+
+// Sprint check: sprint-1 item 6
