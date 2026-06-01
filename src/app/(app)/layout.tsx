@@ -20,3 +20,5 @@ export default function AppGroupLayout({
 
   return <AppLayout>{children}</AppLayout>;
 }
+
+// Sprint check: sprint-1 item 8
