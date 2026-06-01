@@ -224,3 +224,5 @@ export default function AIStylistPage() {
     </div>
   );
 }
+
+// Sprint check: sprint-1 item 9
