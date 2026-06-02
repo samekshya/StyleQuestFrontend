@@ -623,3 +623,5 @@ export default function BodyProfilePage() {
     </div>
   );
 }
+
+// Sprint check: sprint-1 item 10
