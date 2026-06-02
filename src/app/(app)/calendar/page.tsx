@@ -514,3 +514,5 @@ export default function CalendarEventsPage() {
     </div>
   );
 }
+
+// Sprint check: sprint-1 item 11
