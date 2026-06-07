@@ -34,3 +34,5 @@ export default function NotFound() {
 }
 
 // Sprint check: sprint-1 item 6
+
+// Sprint check: sprint-2 item 6
