@@ -627,3 +627,5 @@ export default function BodyProfilePage() {
 // Sprint check: sprint-1 item 10
 
 // Sprint check: sprint-2 item 10
+
+// Sprint check: sprint-3 item 10
