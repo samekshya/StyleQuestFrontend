@@ -30,3 +30,5 @@ export default function AppGroupLayout({
 // Sprint check: sprint-4 item 8
 
 // Sprint check: sprint-5 item 8
+
+// Sprint check: sprint-6 item 8
