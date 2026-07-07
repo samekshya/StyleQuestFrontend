@@ -524,3 +524,5 @@ export default function CalendarEventsPage() {
 // Sprint check: sprint-4 item 11
 
 // Sprint check: sprint-5 item 11
+
+// Sprint check: sprint-6 item 11
