@@ -25,7 +25,7 @@ export const Toggle = ({
         disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer"
       )}
     >
-      <div className="relative mt-0.5">
+      <div className="relative mt-0.5 flex-shrink-0">
         <input
           type="checkbox"
           className="sr-only"
@@ -35,14 +35,14 @@ export const Toggle = ({
         />
         <div
           className={cn(
-            "w-11 h-6 rounded-full transition-colors duration-200",
-            checked ? "bg-emerald" : "bg-gray-200"
+            "w-10 h-[22px] rounded-[11px] transition-colors duration-200",
+            checked ? "bg-obsidian" : "bg-parchment"
           )}
         >
           <div
             className={cn(
-              "absolute top-1 w-4 h-4 bg-white rounded-full shadow transition-transform duration-200",
-              checked ? "translate-x-6" : "translate-x-1"
+              "absolute top-0.5 w-[18px] h-[18px] bg-white rounded-full transition-transform duration-200",
+              checked ? "translate-x-[20px]" : "translate-x-0.5"
             )}
           />
         </div>
@@ -50,10 +50,14 @@ export const Toggle = ({
       {(label || description) && (
         <div className="flex-1">
           {label && (
-            <p className="text-sm font-medium text-[#111518]">{label}</p>
+            <p className="text-[13px] font-sans font-medium text-obsidian">
+              {label}
+            </p>
           )}
           {description && (
-            <p className="text-xs text-[#9CA3AF] mt-0.5">{description}</p>
+            <p className="text-[12px] font-sans font-light text-stone mt-0.5">
+              {description}
+            </p>
           )}
         </div>
       )}

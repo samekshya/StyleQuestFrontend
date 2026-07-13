@@ -9,6 +9,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        obsidian: "#0D0D0B",
         emerald: {
           DEFAULT: "#0F7B6F",
           dark: "#0A5950",
@@ -26,15 +27,13 @@ const config: Config = {
           DEFAULT: "#14B8A6",
           light: "#E6FFF9",
         },
-        surface: "#F3F4F6",
-        border: "#E5E7EB",
-        "text-primary": "#111518",
-        "text-secondary": "#6B7280",
-        "text-hint": "#9CA3AF",
-        sidebar: "#111518",
+        ivory: "#F7F5F0",
+        parchment: "#E5E3DC",
+        stone: "#888780",
       },
       fontFamily: {
-        sora: ["var(--font-sora)", "sans-serif"],
+        serif: ["var(--font-dm-serif)", "serif"],
+        sans: ["var(--font-sora)", "sans-serif"],
       },
     },
   },

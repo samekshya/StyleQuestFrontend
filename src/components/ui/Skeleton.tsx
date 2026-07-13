@@ -3,45 +3,73 @@ import { cn } from "@/lib/utils";
 
 interface SkeletonProps {
   className?: string;
-  rounded?: boolean;
   circle?: boolean;
+  style?: React.CSSProperties;
 }
 
-export const Skeleton = ({ className, rounded, circle }: SkeletonProps) => {
+export const Skeleton = ({ className, circle, style }: SkeletonProps) => {
   return (
     <div
       className={cn(
-        "animate-pulse bg-gray-200",
-        circle ? "rounded-full" : rounded ? "rounded-full" : "rounded-lg",
+        "animate-skeleton bg-ivory",
+        circle ? "rounded-full" : "rounded-lg",
         className
       )}
+      style={style}
     />
   );
 };
 
-export const SkeletonCard = () => {
+export const TextSkeleton = ({ width }: { width: string | number }) => {
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-xl overflow-hidden">
-      <Skeleton className="h-52 w-full rounded-none" />
-      <div className="p-4 space-y-2.5">
+    <div
+      className="animate-skeleton bg-ivory h-3 rounded"
+      style={{ width, borderRadius: "4px" }}
+    />
+  );
+};
+
+export const OutfitCardSkeleton = () => {
+  return (
+    <div
+      className="bg-white rounded-xl p-5"
+      style={{ border: "0.5px solid #E5E3DC" }}
+    >
+      <Skeleton className="h-[200px] w-full rounded-lg mb-4" />
+      <Skeleton className="h-5 w-3/4 mb-3" />
+      <div className="flex gap-2 mb-2">
+        <Skeleton className="h-5 w-16 rounded-full" />
+        <Skeleton className="h-5 w-14 rounded-full" />
+      </div>
+      <Skeleton className="h-5 w-1/2 mb-4" />
+      <Skeleton className="h-4 w-24" />
+    </div>
+  );
+};
+
+export const WardrobeItemSkeleton = () => {
+  return (
+    <div
+      className="bg-white rounded-xl overflow-hidden"
+      style={{ border: "0.5px solid #E5E3DC" }}
+    >
+      <Skeleton className="h-[160px] w-full rounded-none" />
+      <div className="p-3 space-y-1.5">
         <Skeleton className="h-4 w-3/4" />
-        <div className="flex gap-2">
-          <Skeleton className="h-5 w-16 rounded-full" />
-          <Skeleton className="h-5 w-16 rounded-full" />
-        </div>
-        <Skeleton className="h-8 w-full" />
-        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-3.5 w-1/2" />
       </div>
     </div>
   );
 };
 
-export const SkeletonStatCard = () => {
+export const StatCardSkeleton = () => {
   return (
-    <div className="bg-white border border-[#E5E7EB] rounded-xl p-5 space-y-3">
-      <Skeleton className="h-4 w-1/2" />
-      <Skeleton className="h-8 w-1/3" />
-      <Skeleton className="h-3 w-2/3" />
+    <div
+      className="bg-white rounded-xl p-6"
+      style={{ border: "0.5px solid #E5E3DC" }}
+    >
+      <Skeleton className="h-14 w-1/3 mb-2" />
+      <Skeleton className="h-3.5 w-2/3" />
     </div>
   );
 };

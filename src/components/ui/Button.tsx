@@ -1,7 +1,13 @@
 import React from "react";
 import { cn } from "@/lib/utils";
 
-type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "danger" | "teal";
+type ButtonVariant =
+  | "primary"
+  | "outlined"
+  | "ghost"
+  | "danger"
+  | "dangerOutline"
+  | "teal";
 type ButtonSize = "sm" | "md" | "lg";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
@@ -9,6 +15,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   size?: ButtonSize;
   loading?: boolean;
   icon?: React.ReactNode;
+  iconRight?: React.ReactNode;
   fullWidth?: boolean;
 }
 
@@ -17,6 +24,7 @@ export const Button = ({
   size = "md",
   loading = false,
   icon,
+  iconRight,
   children,
   className,
   disabled,
@@ -24,23 +32,27 @@ export const Button = ({
   ...props
 }: ButtonProps) => {
   const base =
-    "inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed select-none";
+    "inline-flex items-center justify-center gap-2 font-sans font-medium tracking-[0.02em] rounded-lg transition-all duration-150 disabled:opacity-40 disabled:cursor-not-allowed select-none";
 
   const variants: Record<ButtonVariant, string> = {
-    primary: "bg-emerald text-white hover:bg-emerald-dark active:scale-95",
-    secondary: "bg-sapphire text-white hover:bg-sapphire/90 active:scale-95",
-    outline:
-      "border border-emerald text-emerald bg-transparent hover:bg-emerald-light active:scale-95",
+    primary:
+      "bg-obsidian text-ivory hover:bg-obsidian/90 active:scale-[0.98]",
+    outlined:
+      "bg-white text-obsidian border-[0.5px] border-parchment hover:bg-parchment/40 active:scale-[0.98]",
     ghost:
-      "text-[#6B7280] hover:bg-[#F3F4F6] hover:text-[#111518] active:scale-95",
-    danger: "bg-ruby text-white hover:bg-ruby/90 active:scale-95",
-    teal: "bg-teal text-white hover:bg-teal/90 active:scale-95",
+      "text-emerald bg-transparent hover:text-emerald-dark active:scale-[0.98]",
+    danger:
+      "bg-ruby text-white hover:bg-ruby/90 active:scale-[0.98]",
+    dangerOutline:
+      "bg-white text-ruby border border-ruby hover:bg-ruby-light active:scale-[0.98]",
+    teal:
+      "bg-teal text-white hover:bg-teal/90 active:scale-[0.98]",
   };
 
   const sizes: Record<ButtonSize, string> = {
-    sm: "px-3 py-1.5 text-xs",
-    md: "px-5 py-2.5 text-sm",
-    lg: "px-6 py-3 text-base",
+    sm: "h-8 px-3 text-[12px]",
+    md: "h-10 px-5 text-[13px]",
+    lg: "h-12 px-6 text-[13px]",
   };
 
   return (
@@ -79,6 +91,9 @@ export const Button = ({
         icon && <span className="flex-shrink-0">{icon}</span>
       )}
       {children}
+      {!loading && iconRight && (
+        <span className="flex-shrink-0">{iconRight}</span>
+      )}
     </button>
   );
 };

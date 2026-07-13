@@ -42,7 +42,7 @@ export const useWardrobe = () => {
           : undefined,
       });
       setItems((prev) => [response.data, ...prev]);
-      toast.success("Item added to wardrobe");
+      toast.success("Added to your wardrobe");
       return response.data;
     } catch {
       toast.error("Failed to add item");

@@ -12,30 +12,43 @@ interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
   (
-    { label, error, hint, icon, rightIcon, onRightIconClick, className, ...props },
+    {
+      label,
+      error,
+      hint,
+      icon,
+      rightIcon,
+      onRightIconClick,
+      className,
+      ...props
+    },
     ref
   ) => {
     return (
       <div className="w-full">
         {label && (
-          <label className="block text-sm font-medium text-[#111518] mb-1.5">
+          <label className="block text-[11px] font-sans font-normal text-stone tracking-[0.08em] mb-2">
             {label}
           </label>
         )}
         <div className="relative">
           {icon && (
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF] pointer-events-none">
+            <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-stone pointer-events-none flex-shrink-0">
               {icon}
             </span>
           )}
           <input
             ref={ref}
             className={cn(
-              "w-full rounded-lg border border-[#E5E7EB] bg-[#F3F4F6] px-3 py-2.5 text-sm text-[#111518] placeholder:text-[#9CA3AF]",
-              "focus:outline-none focus:border-emerald focus:bg-white transition-all duration-200",
-              icon && "pl-10",
-              rightIcon && "pr-10",
-              error && "border-ruby focus:border-ruby",
+              "w-full h-12 rounded-lg bg-white text-[13px] font-sans font-light text-obsidian placeholder:text-stone/50",
+              "px-3.5 transition-all duration-150",
+              "focus:outline-none focus:shadow-[0_0_0_3px_rgba(15,123,111,0.15)]",
+              "disabled:opacity-40 disabled:cursor-not-allowed",
+              !!icon && "pl-10",
+              !!rightIcon && "pr-10",
+              error
+                ? "border border-ruby focus:border-ruby focus:shadow-[0_0_0_3px_rgba(196,49,75,0.12)]"
+                : "border-[0.5px] border-parchment focus:border-emerald",
               className
             )}
             {...props}
@@ -43,8 +56,9 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
           {rightIcon && (
             <span
               className={cn(
-                "absolute right-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]",
-                onRightIconClick && "cursor-pointer hover:text-[#6B7280]"
+                "absolute right-3.5 top-1/2 -translate-y-1/2 text-stone",
+                onRightIconClick &&
+                  "cursor-pointer hover:text-obsidian transition-colors"
               )}
               onClick={onRightIconClick}
             >
@@ -52,9 +66,11 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
             </span>
           )}
         </div>
-        {error && <p className="mt-1 text-xs text-ruby">{error}</p>}
+        {error && (
+          <p className="mt-1.5 text-[11px] font-sans text-ruby">{error}</p>
+        )}
         {hint && !error && (
-          <p className="mt-1 text-xs text-[#9CA3AF]">{hint}</p>
+          <p className="mt-1.5 text-[11px] font-sans text-stone">{hint}</p>
         )}
       </div>
     );

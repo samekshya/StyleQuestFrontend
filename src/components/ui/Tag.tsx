@@ -2,12 +2,15 @@ import React from "react";
 import { cn } from "@/lib/utils";
 
 type TagVariant =
+  | "occasion"
+  | "weather"
+  | "ai"
+  | "category"
   | "emerald"
   | "sapphire"
-  | "ruby"
   | "teal"
-  | "default"
-  | "outline";
+  | "ruby"
+  | "stone";
 
 interface TagProps {
   children: React.ReactNode;
@@ -18,28 +21,33 @@ interface TagProps {
 
 export const Tag = ({
   children,
-  variant = "default",
+  variant = "category",
   className,
   icon,
 }: TagProps) => {
   const variants: Record<TagVariant, string> = {
+    occasion: "bg-emerald-light text-emerald",
+    weather: "bg-teal-light text-teal",
+    ai: "bg-sapphire-light text-sapphire",
+    category: "bg-parchment/60 text-stone",
     emerald: "bg-emerald-light text-emerald",
     sapphire: "bg-sapphire-light text-sapphire",
-    ruby: "bg-ruby-light text-ruby",
     teal: "bg-teal-light text-teal",
-    default: "bg-[#F3F4F6] text-[#6B7280]",
-    outline: "border border-[#E5E7EB] text-[#6B7280] bg-transparent",
+    ruby: "bg-ruby-light text-ruby",
+    stone: "bg-parchment/60 text-stone",
   };
 
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium",
+        "inline-flex items-center gap-1 px-2.5 py-[5px] rounded-full text-[11px] font-sans font-medium",
         variants[variant],
         className
       )}
     >
-      {icon && <span className="flex-shrink-0">{icon}</span>}
+      {icon && (
+        <span className="flex-shrink-0 [&>svg]:h-3 [&>svg]:w-3">{icon}</span>
+      )}
       {children}
     </span>
   );

@@ -18,20 +18,21 @@ export const Card = ({
 }: CardProps) => {
   const paddings = {
     none: "",
-    sm: "p-3",
-    md: "p-5",
-    lg: "p-6",
+    sm: "p-4",
+    md: "p-6",
+    lg: "p-8",
   };
 
   return (
     <div
       className={cn(
-        "bg-white border border-[#E5E7EB] rounded-xl shadow-sm",
+        "bg-white rounded-xl",
         paddings[padding],
         (onClick || hover) &&
-          "cursor-pointer hover:shadow-md transition-shadow duration-200",
+          "cursor-pointer hover:shadow-sm transition-all duration-150",
         className
       )}
+      style={{ border: "0.5px solid #E5E3DC" }}
       onClick={onClick}
     >
       {children}

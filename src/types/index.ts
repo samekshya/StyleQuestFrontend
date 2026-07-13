@@ -47,6 +47,7 @@ export interface Outfit {
   items: WardrobeItem[];
   imageUrl?: string;
   isFavourite: boolean;
+  isAiGenerated?: boolean;
   notes?: string;
   createdAt: string;
 }
@@ -64,6 +65,7 @@ export interface Feedback {
   outfitName?: string;
   rating: number;
   comment?: string;
+  tags?: string[];
   createdAt: string;
 }
 
@@ -78,6 +80,17 @@ export interface ApiResponse<T> {
   success: boolean;
 }
 
+export interface StyleInsight {
+  type: "tip" | "warning" | "achievement" | "improvement";
+  title: string;
+  description: string;
+}
+
+export interface MonthlyScore {
+  month: string;
+  score: number;
+}
+
 export interface StyleDNA {
   dominantStyle: string;
   colourPersonality: string;
@@ -85,13 +98,28 @@ export interface StyleDNA {
   topColours: string[];
   styleScore: number;
   archetypes: string[];
+  colourDistribution: Record<string, number>;
+  insights: StyleInsight[];
+  monthlyScores: MonthlyScore[];
+}
+
+export interface MissingItem {
+  name: string;
+  category: string;
 }
 
 export interface GapAnalysis {
-  gaps: string[];
-  recommendations: Partial<WardrobeItem>[];
-  completionScore: number;
-  missingCategories: string[];
+  totalItems: number;
+  possibleOutfits: number;
+  missingItems: MissingItem[];
+  completionScore?: number;
+}
+
+export interface Weather {
+  temperature: number;
+  condition: string;
+  humidity: number;
+  windSpeed: number;
 }
 
 export interface DashboardStats {

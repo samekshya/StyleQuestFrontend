@@ -1,0 +1,22 @@
+"use client";
+
+import { useAuth } from "@/hooks/useAuth";
+import { AppLayout } from "@/components/layout/AppLayout";
+
+export default function AppGroupLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { loading } = useAuth(true);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-ivory flex items-center justify-center">
+        <div className="w-4 h-4 border-[1.5px] border-emerald border-t-transparent rounded-full animate-spin" />
+      </div>
+    );
+  }
+
+  return <AppLayout>{children}</AppLayout>;
+}

@@ -23,74 +23,106 @@ const navItems = [
   { label: "My Wardrobe", href: "/wardrobe", icon: Shirt },
   { label: "Saved Outfits", href: "/saved-outfits", icon: Heart },
   { label: "Report", href: "/report", icon: BarChart3 },
-  { label: "AI Stylist", href: "/ai-stylist", icon: Sparkles, sapphire: true },
+  { label: "AI Stylist", href: "/ai-stylist", icon: Sparkles },
   { label: "Plan Tomorrow", href: "/plan-tomorrow", icon: Calendar },
   { label: "Style DNA", href: "/style-dna", icon: Dna },
   { label: "Profile", href: "/profile", icon: User },
-  { label: "Privacy", href: "/privacy", icon: Lock },
+  { label: "Privacy Settings", href: "/privacy", icon: Lock },
 ];
 
-export const Sidebar = () => {
+interface SidebarProps {
+  isOpen?: boolean;
+  onClose?: () => void;
+}
+
+export const Sidebar = ({ isOpen = false, onClose }: SidebarProps) => {
   const pathname = usePathname();
   const { user, logout } = useAuthContext();
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-[220px] bg-[#111518] flex flex-col z-30">
-      <div className="px-5 py-5 border-b border-white/10">
-        <h1 className="text-white font-semibold text-lg tracking-wide">
-          StyleQuest
-        </h1>
-        <p className="text-white/40 text-xs mt-0.5">Your AI Stylist</p>
+    <>
+      {isOpen && (
+        <div
+          className="fixed inset-0 z-30 lg:hidden"
+          style={{ backgroundColor: "rgba(13,13,11,0.5)" }}
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      )}
+      <aside
+        className={cn(
+          "fixed left-0 top-0 h-screen w-[240px] bg-[#0D0D0B] flex flex-col z-40 transition-transform duration-300 ease-in-out lg:translate-x-0",
+          isOpen ? "translate-x-0" : "-translate-x-full"
+        )}
+      >
+      <div className="px-6 pt-7 pb-0">
+        <div className="flex items-center gap-2.5">
+          <div className="w-2 h-2 rounded-full bg-emerald flex-shrink-0" />
+          <span className="text-[11px] font-sans font-medium text-white/50 uppercase tracking-[0.12em]">
+            StyleQuest
+          </span>
+        </div>
       </div>
 
-      <nav className="flex-1 py-3 px-3 overflow-y-auto scrollbar-hide">
+      <nav className="flex-1 px-3 mt-10 space-y-px overflow-y-auto scrollbar-hide">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
             pathname === item.href ||
             (item.href !== "/" && pathname.startsWith(item.href + "/"));
+
           return (
             <Link
               key={item.href}
               href={item.href}
+              onClick={onClose}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-lg mb-0.5 text-sm transition-all duration-150",
-                isActive
-                  ? "bg-emerald text-white font-medium"
-                  : item.sapphire
-                  ? "text-[#93C5FD] hover:bg-white/5 hover:text-white"
-                  : "text-[#9CA3AF] hover:bg-white/5 hover:text-white"
+                "relative flex items-center gap-3 px-3 py-2.5 text-[13px] font-sans font-light transition-colors duration-150 rounded-none group",
+                isActive ? "text-emerald" : "text-stone hover:text-white/60"
               )}
             >
-              <Icon className="h-4 w-4 flex-shrink-0" />
-              <span>{item.label}</span>
+              {isActive && (
+                <span className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-5 bg-emerald rounded-r-full" />
+              )}
+              <Icon
+                className={cn(
+                  "h-4 w-4 flex-shrink-0 transition-colors duration-150",
+                  isActive
+                    ? "text-emerald"
+                    : "text-stone group-hover:text-white/60"
+                )}
+              />
+              {item.label}
             </Link>
           );
         })}
       </nav>
 
-      {user && (
-        <div className="p-4 border-t border-white/10">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-full bg-emerald flex items-center justify-center text-white text-xs font-semibold flex-shrink-0">
-              {getInitials(user.name)}
+      <div className="px-6 pb-6">
+        <div
+          className="pt-4"
+          style={{ borderTop: "0.5px solid rgba(229,227,220,0.15)" }}
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 rounded-full bg-emerald flex items-center justify-center text-white text-[11px] font-sans font-medium flex-shrink-0">
+              {user ? getInitials(user.name) : "U"}
             </div>
             <div className="flex-1 min-w-0">
-              <p className="text-white text-xs font-medium truncate">
-                {user.name}
+              <p className="text-[12px] font-sans font-light text-white/60 truncate">
+                {user?.name || "Guest"}
               </p>
-              <p className="text-white/40 text-xs truncate">{user.email}</p>
             </div>
             <button
               onClick={logout}
-              className="text-white/40 hover:text-white transition-colors p-1 rounded"
+              className="text-stone hover:text-white/60 transition-colors p-1 flex-shrink-0"
               title="Sign out"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
           </div>
         </div>
-      )}
-    </aside>
+      </div>
+      </aside>
+    </>
   );
 };

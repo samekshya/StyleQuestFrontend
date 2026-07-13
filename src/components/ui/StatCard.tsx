@@ -1,73 +1,47 @@
 import React from "react";
 import { cn } from "@/lib/utils";
-import { TrendingUp, TrendingDown } from "lucide-react";
 
 interface StatCardProps {
   title: string;
   value: string | number;
-  icon?: React.ReactNode;
-  trend?: {
-    value: number;
-    label: string;
-    positive?: boolean;
-  };
+  valueColor?: "emerald" | "sapphire" | "ruby" | "obsidian" | "teal";
+  subtitle?: string;
   className?: string;
-  accent?: "emerald" | "sapphire" | "ruby" | "teal";
 }
 
 export const StatCard = ({
   title,
   value,
-  icon,
-  trend,
+  valueColor = "obsidian",
+  subtitle,
   className,
-  accent = "emerald",
 }: StatCardProps) => {
-  const accentColors = {
-    emerald: "text-emerald bg-emerald-light",
-    sapphire: "text-sapphire bg-sapphire-light",
-    ruby: "text-ruby bg-ruby-light",
-    teal: "text-teal bg-teal-light",
+  const valueColors: Record<string, string> = {
+    emerald: "text-emerald",
+    sapphire: "text-sapphire",
+    ruby: "text-ruby",
+    obsidian: "text-obsidian",
+    teal: "text-teal",
   };
 
   return (
     <div
-      className={cn(
-        "bg-white border border-[#E5E7EB] rounded-xl p-5",
-        className
-      )}
+      className={cn("bg-white rounded-xl p-6", className)}
+      style={{ border: "0.5px solid #E5E3DC" }}
     >
-      <div className="flex items-start justify-between mb-3">
-        <p className="text-sm text-[#6B7280]">{title}</p>
-        {icon && (
-          <div
-            className={cn(
-              "w-9 h-9 rounded-lg flex items-center justify-center",
-              accentColors[accent]
-            )}
-          >
-            {icon}
-          </div>
+      <p
+        className={cn(
+          "font-serif italic text-5xl leading-none mb-2",
+          valueColors[valueColor]
         )}
-      </div>
-      <p className="text-2xl font-semibold text-[#111518]">{value}</p>
-      {trend && (
-        <div
-          className={cn(
-            "flex items-center gap-1 mt-1.5 text-xs font-medium",
-            trend.positive ? "text-teal" : "text-ruby"
-          )}
-        >
-          {trend.positive ? (
-            <TrendingUp className="h-3.5 w-3.5" />
-          ) : (
-            <TrendingDown className="h-3.5 w-3.5" />
-          )}
-          <span>
-            {trend.positive ? "+" : ""}
-            {trend.value}% {trend.label}
-          </span>
-        </div>
+      >
+        {value}
+      </p>
+      <p className="text-[12px] font-sans font-normal text-stone tracking-[0.04em]">
+        {title}
+      </p>
+      {subtitle && (
+        <p className="text-[12px] font-sans text-stone mt-1">{subtitle}</p>
       )}
     </div>
   );

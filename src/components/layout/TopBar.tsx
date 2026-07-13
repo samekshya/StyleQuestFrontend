@@ -1,16 +1,39 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Bell, Search, ChevronDown, User, LogOut, Lock } from "lucide-react";
+import { Bell, Search, User, LogOut, Lock, Menu } from "lucide-react";
 import { useAuthContext } from "@/context/AuthContext";
 import { getInitials } from "@/lib/utils";
+import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 
-export const TopBar = () => {
+const pageTitles: Record<string, string> = {
+  "/dashboard": "Dashboard",
+  "/wardrobe": "My Wardrobe",
+  "/saved-outfits": "Saved Outfits",
+  "/report": "Weekly Report",
+  "/ai-stylist": "AI Stylist",
+  "/plan-tomorrow": "Plan Tomorrow",
+  "/style-dna": "Style DNA",
+  "/profile": "Profile",
+  "/privacy": "Privacy Settings",
+  "/gap-analysis": "Gap Analysis",
+  "/feedback": "Today's Feedback",
+};
+
+interface TopBarProps {
+  onToggleSidebar?: () => void;
+}
+
+export const TopBar = ({ onToggleSidebar }: TopBarProps) => {
   const { user, logout } = useAuthContext();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  const pageTitle =
+    pageTitles[pathname] ||
+    (pathname.startsWith("/outfit/") ? "Outfit Detail" : "StyleQuest");
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -26,75 +49,91 @@ export const TopBar = () => {
   }, []);
 
   return (
-    <header className="fixed top-0 left-[220px] right-0 h-16 bg-white border-b border-[#E5E7EB] flex items-center justify-between px-6 z-20">
-      <div className="relative w-60">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9CA3AF]" />
+    <header
+      className="fixed top-0 left-0 lg:left-[240px] right-0 h-16 bg-ivory flex items-center justify-between px-5 lg:px-10 z-20"
+      style={{ borderBottom: "0.5px solid #E5E3DC" }}
+    >
+      <div className="flex items-center gap-4 min-w-0">
+        <button
+          onClick={onToggleSidebar}
+          className="lg:hidden text-obsidian flex-shrink-0"
+          aria-label="Toggle navigation"
+        >
+          <Menu className="h-5 w-5" />
+        </button>
+        <h1 className="font-serif italic text-[22px] text-obsidian leading-none truncate">
+          {pageTitle}
+        </h1>
+      </div>
+
+      <div className="relative w-[280px] hidden md:block">
+        <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-stone pointer-events-none" />
         <input
           type="text"
           placeholder="Search outfits, items..."
-          className="w-full pl-9 pr-4 py-2 text-sm bg-[#F3F4F6] border border-[#E5E7EB] rounded-lg focus:outline-none focus:border-emerald focus:bg-white transition-colors"
+          className="w-full h-9 pl-10 pr-4 bg-white text-[13px] font-sans font-light text-obsidian placeholder:text-stone/50 rounded-lg focus:outline-none focus:shadow-[0_0_0_3px_rgba(13,13,11,0.08)] transition-all duration-150"
+          style={{ border: "0.5px solid #E5E3DC" }}
         />
       </div>
 
-      <div className="flex items-center gap-2">
-        <button className="relative p-2 rounded-lg hover:bg-[#F3F4F6] transition-colors">
-          <Bell className="h-5 w-5 text-[#6B7280]" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-ruby rounded-full" />
+      <div className="flex items-center gap-4">
+        <button className="text-stone hover:text-obsidian transition-colors">
+          <Bell className="h-[18px] w-[18px]" />
         </button>
-
+        <div
+          className="w-px h-5 bg-parchment"
+          style={{ width: "0.5px" }}
+        />
         <div ref={dropdownRef} className="relative">
           <button
             onClick={() => setDropdownOpen(!dropdownOpen)}
-            className="flex items-center gap-2 px-2 py-1.5 rounded-lg hover:bg-[#F3F4F6] transition-colors"
+            className="w-8 h-8 rounded-full bg-emerald flex items-center justify-center text-white text-[11px] font-sans font-medium hover:ring-2 hover:ring-emerald/30 transition-all"
           >
-            <div className="w-8 h-8 rounded-full bg-emerald flex items-center justify-center text-white text-xs font-semibold">
-              {user ? getInitials(user.name) : "U"}
-            </div>
-            <span className="text-sm text-[#111518] font-medium hidden sm:block">
-              {user?.name?.split(" ")[0]}
-            </span>
-            <ChevronDown
-              className={cn(
-                "h-4 w-4 text-[#9CA3AF] transition-transform",
-                dropdownOpen && "rotate-180"
-              )}
-            />
+            {user ? getInitials(user.name) : "U"}
           </button>
 
           {dropdownOpen && (
-            <div className="absolute right-0 top-full mt-2 w-52 bg-white border border-[#E5E7EB] rounded-xl shadow-lg z-40 overflow-hidden">
-              <div className="p-3 border-b border-[#E5E7EB]">
-                <p className="text-sm font-medium text-[#111518]">
+            <div
+              className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl overflow-hidden z-40"
+              style={{ border: "0.5px solid #E5E3DC" }}
+            >
+              <div
+                className="px-4 py-3"
+                style={{ borderBottom: "0.5px solid #E5E3DC" }}
+              >
+                <p className="text-[13px] font-sans font-medium text-obsidian truncate">
                   {user?.name}
                 </p>
-                <p className="text-xs text-[#9CA3AF] truncate">{user?.email}</p>
+                <p className="text-[11px] font-sans text-stone truncate">
+                  {user?.email}
+                </p>
               </div>
               <Link
                 href="/profile"
                 onClick={() => setDropdownOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-[#111518] hover:bg-[#F3F4F6] transition-colors"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-sans text-obsidian hover:bg-ivory transition-colors"
               >
-                <User className="h-4 w-4 text-[#6B7280]" />
+                <User className="h-3.5 w-3.5 text-stone" />
                 Profile
               </Link>
               <Link
                 href="/privacy"
                 onClick={() => setDropdownOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2.5 text-sm text-[#111518] hover:bg-[#F3F4F6] transition-colors"
+                className="flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-sans text-obsidian hover:bg-ivory transition-colors"
               >
-                <Lock className="h-4 w-4 text-[#6B7280]" />
+                <Lock className="h-3.5 w-3.5 text-stone" />
                 Privacy
               </Link>
-              <div className="border-t border-[#E5E7EB]">
+              <div style={{ borderTop: "0.5px solid #E5E3DC" }}>
                 <button
                   onClick={() => {
                     setDropdownOpen(false);
                     logout();
                   }}
-                  className="w-full flex items-center gap-2.5 px-3 py-2.5 text-sm text-ruby hover:bg-ruby-light transition-colors"
+                  className="w-full flex items-center gap-2.5 px-4 py-2.5 text-[13px] font-sans text-ruby hover:bg-ruby-light transition-colors"
                 >
-                  <LogOut className="h-4 w-4" />
-                  Sign Out
+                  <LogOut className="h-3.5 w-3.5" />
+                  Sign out
                 </button>
               </div>
             </div>

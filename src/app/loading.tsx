@@ -1,0 +1,10 @@
+export default function Loading() {
+  return (
+    <div className="min-h-screen bg-ivory flex flex-col items-center justify-center">
+      <div className="w-3 h-3 rounded-full bg-emerald animate-loading-dot" />
+      <p className="font-serif italic text-[24px] text-obsidian mt-4">
+        StyleQuest
+      </p>
+    </div>
+  );
+}

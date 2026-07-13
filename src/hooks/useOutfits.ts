@@ -44,6 +44,7 @@ export const useOutfits = (autoFetch = true) => {
   }, []);
 
   const toggleFavourite = async (id: string) => {
+    const wasFavourite = outfits.find((o) => o.id === id)?.isFavourite;
     try {
       await api.patch(`/outfits/${id}/favourite`);
       setOutfits((prev) =>
@@ -51,8 +52,13 @@ export const useOutfits = (autoFetch = true) => {
           o.id === id ? { ...o, isFavourite: !o.isFavourite } : o
         )
       );
+      if (wasFavourite) {
+        toast("Removed from favourites");
+      } else {
+        toast.success("Saved to favourites");
+      }
     } catch {
-      toast.error("Failed to update favourite");
+      toast.error("Something went wrong. Please try again.");
     }
   };
 
