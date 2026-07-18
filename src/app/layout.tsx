@@ -75,3 +75,5 @@ export default function RootLayout({
 // Sprint check: sprint-6 item 4
 
 // Sprint check: sprint-7 item 4
+
+// Sprint check: sprint-8 item 4
