@@ -238,3 +238,5 @@ export default function AIStylistPage() {
 // Sprint check: sprint-6 item 9
 
 // Sprint check: sprint-7 item 9
+
+// Sprint check: sprint-8 item 9
