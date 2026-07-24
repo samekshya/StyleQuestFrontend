@@ -32,13 +32,28 @@ export default function AdminLoginPage() {
     setLoading(true);
     try {
       const res = await login(data.email, data.password);
+      if (res.mfaRequired) {
+        toast("Two-factor authentication required. Continue on the main sign-in page.");
+        router.push("/login");
+        return;
+      }
       if (res.user.role !== "admin") {
         toast.error("Not authorised as admin");
         return;
       }
       router.push("/admin/dashboard");
-    } catch {
-      toast.error("Invalid credentials");
+    } catch (err: unknown) {
+      // SECURITY: account lockout and rate limit feedback without revealing
+      // remaining attempts.
+      const status = (err as { response?: { status?: number } })?.response
+        ?.status;
+      if (status === 423) {
+        toast.error("Account temporarily locked. Try again later.");
+      } else if (status === 429) {
+        toast.error("Too many login attempts. Please wait 15 minutes.");
+      } else {
+        toast.error("Invalid credentials");
+      }
     } finally {
       setLoading(false);
     }

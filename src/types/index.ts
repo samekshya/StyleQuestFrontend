@@ -8,6 +8,7 @@ export interface User {
   role: "user" | "admin";
   preferences?: UserPreferences;
   onboardingComplete?: boolean;
+  mfaEnabled?: boolean;
   createdAt: string;
 }
 
@@ -70,9 +71,16 @@ export interface Feedback {
 }
 
 export interface AuthResponse {
-  token: string;
+  // SECURITY: the session JWT lives in an HttpOnly cookie set by the backend;
+  // token is only present for backwards compatibility and is never stored.
+  token?: string;
   user: User;
 }
+
+// Login can either complete immediately or require an MFA challenge.
+export type LoginResult =
+  | { mfaRequired: true; tempToken: string; user?: never }
+  | ({ mfaRequired?: false } & AuthResponse);
 
 export interface ApiResponse<T> {
   data: T;

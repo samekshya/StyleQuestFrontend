@@ -4,6 +4,7 @@ import React, { useState, useRef, useEffect } from "react";
 import { Bell, Search, User, LogOut, Lock, Menu } from "lucide-react";
 import { useAuthContext } from "@/context/AuthContext";
 import { getInitials } from "@/lib/utils";
+import { sanitize } from "@/lib/sanitize";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
@@ -101,11 +102,12 @@ export const TopBar = ({ onToggleSidebar }: TopBarProps) => {
                 className="px-4 py-3"
                 style={{ borderBottom: "0.5px solid #E5E3DC" }}
               >
+                {/* SECURITY: XSS sanitization on user-originated content */}
                 <p className="text-[13px] font-sans font-medium text-obsidian truncate">
-                  {user?.name}
+                  {sanitize(user?.name || "")}
                 </p>
                 <p className="text-[11px] font-sans text-stone truncate">
-                  {user?.email}
+                  {sanitize(user?.email || "")}
                 </p>
               </div>
               <Link

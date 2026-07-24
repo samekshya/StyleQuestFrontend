@@ -1,5 +1,6 @@
 import React from "react";
 import { Sparkles, Heart, RefreshCw, HelpCircle, Shirt } from "lucide-react";
+import { sanitize } from "@/lib/sanitize";
 import type { ChatMessage, Outfit } from "@/types";
 
 export interface StylistMessage extends ChatMessage {
@@ -26,8 +27,9 @@ export const ChatBubble = ({
   if (isUser) {
     return (
       <div className="flex justify-end">
+        {/* SECURITY: XSS sanitization on user-typed chat content */}
         <div className="max-w-[60%] bg-obsidian text-ivory rounded-xl px-[18px] py-3.5 text-[13px] font-sans font-light leading-relaxed">
-          {message.content}
+          {sanitize(message.content)}
         </div>
       </div>
     );
@@ -46,8 +48,10 @@ export const ChatBubble = ({
           <p className="text-[10px] font-sans font-medium text-sapphire mb-1.5 tracking-[0.08em]">
             StyleQuest AI
           </p>
+          {/* SECURITY: XSS sanitization - CRITICAL: AI output is untrusted and
+              must never reach the DOM unsanitized */}
           <p className="text-[13px] font-sans font-light text-stone leading-relaxed">
-            {message.content}
+            {sanitize(message.content)}
           </p>
 
           {message.outfit && (
@@ -56,7 +60,7 @@ export const ChatBubble = ({
               style={{ border }}
             >
               <p className="font-serif italic text-[15px] text-obsidian mb-2.5">
-                {message.outfit.name}
+                {sanitize(message.outfit.name)}
               </p>
               <div className="flex gap-2">
                 {(message.outfit.items?.slice(0, 3).length
@@ -71,7 +75,7 @@ export const ChatBubble = ({
                     {item?.imageUrl ? (
                       <img
                         src={item.imageUrl}
-                        alt={item.name}
+                        alt={sanitize(item.name)}
                         className="h-full w-full object-cover"
                       />
                     ) : (

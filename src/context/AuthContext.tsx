@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import type { User } from "@/types";
-import { getCurrentUser, logout as logoutHelper, getToken } from "@/lib/auth";
+import { getCurrentUser, logout as logoutHelper } from "@/lib/auth";
 
 interface AuthContextType {
   user: User | null;
@@ -26,14 +26,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const initAuth = async () => {
-      const token = getToken();
-      if (token) {
-        try {
-          const currentUser = await getCurrentUser();
-          setUser(currentUser);
-        } catch {
-          logoutHelper();
-        }
+      // SECURITY: HttpOnly cookie auth - the token is not readable from JS, so
+      // session state is established by asking the backend. The cookie rides
+      // along automatically via withCredentials.
+      try {
+        const currentUser = await getCurrentUser();
+        setUser(currentUser);
+      } catch {
+        setUser(null);
       }
       setLoading(false);
     };
@@ -41,7 +41,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const logout = () => {
-    logoutHelper();
+    // SECURITY: server clears the HttpOnly session cookie.
+    void logoutHelper();
     setUser(null);
   };
 

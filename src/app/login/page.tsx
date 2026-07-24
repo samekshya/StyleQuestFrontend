@@ -5,23 +5,25 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
-import { login } from "@/lib/auth";
+import { login, mfaValidate } from "@/lib/auth";
+import { loginSchema, type LoginInput } from "@/lib/validators";
 import { useAuthContext } from "@/context/AuthContext";
 import { AuthLayout } from "@/components/layout/AuthLayout";
+import type { User } from "@/types";
 import toast from "react-hot-toast";
 
-const schema = z.object({
-  email: z.string().email("Enter a valid email"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
-
-type FormData = z.infer<typeof schema>;
+// NEXT_PUBLIC_API_URL is safe to expose: it is only the public API address,
+// never a secret.
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  // SECURITY: TOTP MFA - when the backend answers { mfaRequired: true } the
+  // short-lived tempToken is held in React state only (never persisted).
+  const [mfaTempToken, setMfaTempToken] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
   const { setUser } = useAuthContext();
   const router = useRouter();
 
@@ -29,28 +31,130 @@ export default function LoginPage() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+  } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
-  const onSubmit = async (data: FormData) => {
+  const finishLogin = (user: User) => {
+    setUser(user);
+    toast.success("Welcome back!");
+    if (user.onboardingComplete) {
+      router.push("/dashboard");
+    } else {
+      router.push("/onboarding");
+    }
+  };
+
+  const onSubmit = async (data: LoginInput) => {
     setLoading(true);
     try {
       const response = await login(data.email, data.password);
-      setUser(response.user);
-      toast.success("Welcome back!");
-      if (response.user.onboardingComplete) {
-        router.push("/dashboard");
-      } else {
-        router.push("/onboarding");
+      if (response.mfaRequired) {
+        setMfaTempToken(response.tempToken);
+        return;
       }
+      finishLogin(response.user);
     } catch (err: unknown) {
-      const message =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message || "Invalid credentials";
-      toast.error(message);
+      const status = (err as { response?: { status?: number } })?.response
+        ?.status;
+      // SECURITY: account lockout UI - specific 423/429 messages, but never
+      // reveal how many attempts remain.
+      if (status === 423) {
+        const data = (err as {
+          response?: { data?: { retryAfterMinutes?: number } };
+        })?.response?.data;
+        toast.error(
+          data?.retryAfterMinutes
+            ? `Account temporarily locked. Try again in ${data.retryAfterMinutes} minutes.`
+            : "Account temporarily locked. Try again later."
+        );
+      } else if (status === 429) {
+        toast.error("Too many login attempts. Please wait 15 minutes.");
+      } else {
+        const message =
+          (err as { response?: { data?: { message?: string } } })?.response
+            ?.data?.message || "Invalid credentials";
+        toast.error(message);
+      }
     } finally {
       setLoading(false);
     }
   };
+
+  const onSubmitMfa = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!/^\d{6}$/.test(mfaCode)) {
+      toast.error("Enter the 6-digit code");
+      return;
+    }
+    if (!mfaTempToken) return;
+    setLoading(true);
+    try {
+      // SECURITY: on success the backend sets the final session as an
+      // HttpOnly cookie; nothing is stored client-side.
+      const response = await mfaValidate(mfaCode, mfaTempToken);
+      setMfaTempToken(null);
+      setMfaCode("");
+      finishLogin(response.user);
+    } catch {
+      toast.error("Invalid or expired code. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Flow B: MFA login challenge - a full screen, not a modal.
+  if (mfaTempToken) {
+    return (
+      <AuthLayout
+        heroHeading={
+          <>
+            <span className="text-ivory/90">Dress with</span>
+            <br />
+            <span className="text-emerald">intention.</span>
+          </>
+        }
+        heroSubtext="AI-powered styling from your own wardrobe. No shopping required."
+      >
+        <h2 className="font-serif italic text-[32px] text-obsidian leading-none mb-1.5">
+          Two-Factor Authentication
+        </h2>
+        <p className="text-[12px] font-sans font-light text-stone mb-8">
+          Enter the 6-digit code from your authenticator app
+        </p>
+
+        <form onSubmit={onSubmitMfa} className="space-y-4">
+          <input
+            value={mfaCode}
+            onChange={(e) =>
+              setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))
+            }
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            autoFocus
+            placeholder="000000"
+            className="w-full h-14 bg-white rounded-lg text-[24px] font-mono text-obsidian text-center tracking-[0.4em] placeholder:text-stone/30 focus:outline-none focus:shadow-[0_0_0_3px_rgba(15,123,111,0.15)] transition-all"
+            style={{ border: "0.5px solid #E5E3DC" }}
+          />
+          <button
+            type="submit"
+            disabled={loading || mfaCode.length !== 6}
+            className="w-full h-12 bg-emerald text-white text-[13px] font-sans font-medium rounded-lg hover:bg-emerald-dark transition-colors disabled:opacity-40"
+          >
+            {loading ? "Verifying" : "Verify code"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMfaTempToken(null);
+              setMfaCode("");
+            }}
+            className="w-full text-[11px] font-sans text-stone hover:text-obsidian transition-colors"
+          >
+            Back to sign in
+          </button>
+        </form>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout
@@ -74,7 +178,11 @@ export default function LoginPage() {
         type="button"
         className="w-full h-12 flex items-center justify-center gap-2.5 bg-white rounded-lg text-[13px] font-sans font-normal text-obsidian hover:bg-parchment/20 transition-colors mb-5"
         style={{ border: "0.5px solid #E5E3DC" }}
-        onClick={() => toast("Google sign-in coming soon")}
+        onClick={() => {
+          // SECURITY: Google OAuth - full redirect to the backend, which owns
+          // the OAuth secret. No tokens are handled by frontend JS.
+          window.location.href = `${API_URL}/auth/google`;
+        }}
       >
         <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
           <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908C16.658 14.422 17.64 12.114 17.64 9.2z" />
@@ -87,7 +195,7 @@ export default function LoginPage() {
 
       <div className="flex items-center gap-3 mb-5">
         <div className="flex-1 h-px bg-parchment" />
-        <span className="text-[11px] font-sans text-stone">or</span>
+        <span className="text-[11px] font-sans text-stone">or continue with email</span>
         <div className="flex-1 h-px bg-parchment" />
       </div>
 

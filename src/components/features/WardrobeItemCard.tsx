@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { X, Shirt } from "lucide-react";
 import { Tag } from "@/components/ui/Tag";
 import { DeleteConfirmModal } from "@/components/ui/Modal";
+import { sanitize } from "@/lib/sanitize";
 import type { WardrobeItem } from "@/types";
 
 interface WardrobeItemCardProps {
@@ -51,14 +52,15 @@ export const WardrobeItemCard = ({
         </div>
 
         <div className="p-3">
+          {/* SECURITY: XSS sanitization - item fields are user input */}
           <p className="text-[13px] font-sans font-light text-obsidian truncate mb-0.5">
-            {item.name}
+            {sanitize(item.name)}
           </p>
           <p className="text-[11px] font-sans text-stone mb-2">
-            {item.category}
+            {sanitize(item.category)}
           </p>
           {item.occasion && (
-            <Tag variant="occasion">{item.occasion}</Tag>
+            <Tag variant="occasion">{sanitize(item.occasion)}</Tag>
           )}
         </div>
       </div>

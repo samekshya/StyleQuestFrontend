@@ -1,18 +1,28 @@
+// SECURITY: HttpOnly cookie auth - this module no longer stores tokens with
+// js-cookie. The backend sets the session as an HttpOnly cookie on
+// login/signup/MFA validation, so an XSS payload cannot exfiltrate it.
 import api from "./api";
 import Cookies from "js-cookie";
-import type { AuthResponse, User, UserPreferences } from "@/types";
+import type { AuthResponse, LoginResult, User, UserPreferences } from "@/types";
+
+// One-time cleanup: remove the legacy JS-readable token cookie left behind by
+// earlier versions of the app so no stale credential remains in the browser.
+const clearLegacyTokenCookie = (): void => {
+  if (Cookies.get("token")) {
+    Cookies.remove("token");
+  }
+};
 
 export const login = async (
   email: string,
   password: string
-): Promise<AuthResponse> => {
-  const response = await api.post<AuthResponse>("/auth/login", {
+): Promise<LoginResult> => {
+  const response = await api.post<LoginResult>("/auth/login", {
     email,
     password,
   });
-  const { token, user } = response.data;
-  Cookies.set("token", token, { expires: 7, sameSite: "strict" });
-  return { token, user };
+  clearLegacyTokenCookie();
+  return response.data;
 };
 
 export const signup = async (data: {
@@ -23,29 +33,56 @@ export const signup = async (data: {
   occupation?: string;
 }): Promise<AuthResponse> => {
   const response = await api.post<AuthResponse>("/auth/signup", data);
-  const { token, user } = response.data;
-  Cookies.set("token", token, { expires: 7, sameSite: "strict" });
-  return { token, user };
+  clearLegacyTokenCookie();
+  return response.data;
 };
 
 export const googleAuth = async (token: string): Promise<AuthResponse> => {
   const response = await api.post<AuthResponse>("/auth/google", { token });
-  const { token: authToken, user } = response.data;
-  Cookies.set("token", authToken, { expires: 7, sameSite: "strict" });
-  return { token: authToken, user };
+  clearLegacyTokenCookie();
+  return response.data;
 };
 
-export const logout = (): void => {
-  Cookies.remove("token");
-};
-
-export const getToken = (): string | undefined => {
-  return Cookies.get("token");
+export const logout = async (): Promise<void> => {
+  clearLegacyTokenCookie();
+  try {
+    // SECURITY: the HttpOnly cookie can only be cleared by the server.
+    await api.post("/auth/logout");
+  } catch {
+    // Even if the request fails, local state is cleared by the caller.
+  }
 };
 
 export const getCurrentUser = async (): Promise<User> => {
   const response = await api.get<User>("/auth/me");
   return response.data;
+};
+
+// SECURITY: TOTP MFA endpoints
+export const mfaSetup = async (): Promise<{ qrCode: string; secret: string }> => {
+  const response = await api.post<{ qrCode: string; secret: string }>(
+    "/mfa/setup"
+  );
+  return response.data;
+};
+
+export const mfaVerify = async (token: string): Promise<void> => {
+  await api.post("/mfa/verify", { token });
+};
+
+export const mfaValidate = async (
+  token: string,
+  tempToken: string
+): Promise<AuthResponse> => {
+  const response = await api.post<AuthResponse>("/mfa/validate", {
+    token,
+    tempToken,
+  });
+  return response.data;
+};
+
+export const mfaDisable = async (password: string): Promise<void> => {
+  await api.delete("/mfa/disable", { data: { password } });
 };
 
 export const savePreferences = async (

@@ -16,7 +16,9 @@ import { useAuthContext } from "@/context/AuthContext";
 import { updateProfile, savePreferences } from "@/lib/auth";
 import { DeleteConfirmModal } from "@/components/ui/Modal";
 import { Dropdown } from "@/components/ui/Dropdown";
+import { MfaSettings } from "@/components/features/MfaSettings";
 import { getInitials } from "@/lib/utils";
+import { sanitize } from "@/lib/sanitize";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
 
@@ -120,11 +122,12 @@ export default function ProfilePage() {
                 </span>
               </div>
               <div className="flex-1 min-w-0">
+                {/* SECURITY: XSS sanitization on user-originated content */}
                 <p className="font-serif italic text-[20px] text-obsidian truncate">
-                  {user?.name}
+                  {sanitize(user?.name || "")}
                 </p>
                 <p className="text-[12px] font-sans font-light text-stone truncate">
-                  {user?.email}
+                  {sanitize(user?.email || "")}
                 </p>
               </div>
               <button
@@ -200,6 +203,8 @@ export default function ProfilePage() {
               )}
             </form>
           </div>
+
+          <MfaSettings />
 
           <div className="bg-white rounded-xl p-6" style={{ border }}>
             <h2 className="font-serif italic text-[20px] text-obsidian mb-2">

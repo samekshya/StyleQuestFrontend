@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Heart, Sparkles, ArrowRight, Shirt } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tag } from "@/components/ui/Tag";
+import { sanitize } from "@/lib/sanitize";
 import type { Outfit } from "@/types";
 
 interface OutfitCardProps {
@@ -32,8 +33,9 @@ export const OutfitCard = ({ outfit, onToggleFavourite }: OutfitCardProps) => {
 
       <div className="p-5 flex flex-col flex-1">
         <div className="flex items-start justify-between gap-3 mb-3">
+          {/* SECURITY: XSS sanitization - outfit fields originate from user or AI data */}
           <h3 className="font-serif italic text-[17px] text-obsidian leading-tight">
-            {outfit.name}
+            {sanitize(outfit.name)}
           </h3>
           <button
             onClick={() => onToggleFavourite(outfit.id)}
@@ -56,8 +58,10 @@ export const OutfitCard = ({ outfit, onToggleFavourite }: OutfitCardProps) => {
         </div>
 
         <div className="flex flex-wrap gap-1.5 mb-3">
-          <Tag variant="occasion">{outfit.occasion}</Tag>
-          {outfit.weather && <Tag variant="weather">{outfit.weather}</Tag>}
+          <Tag variant="occasion">{sanitize(outfit.occasion)}</Tag>
+          {outfit.weather && (
+            <Tag variant="weather">{sanitize(outfit.weather)}</Tag>
+          )}
         </div>
 
         <div className="mb-4">

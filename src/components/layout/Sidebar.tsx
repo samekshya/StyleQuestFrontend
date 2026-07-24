@@ -16,6 +16,7 @@ import {
   LogOut,
 } from "lucide-react";
 import { cn, getInitials } from "@/lib/utils";
+import { sanitize } from "@/lib/sanitize";
 import { useAuthContext } from "@/context/AuthContext";
 
 const navItems = [
@@ -108,8 +109,9 @@ export const Sidebar = ({ isOpen = false, onClose }: SidebarProps) => {
               {user ? getInitials(user.name) : "U"}
             </div>
             <div className="flex-1 min-w-0">
+              {/* SECURITY: XSS sanitization on user-originated content */}
               <p className="text-[12px] font-sans font-light text-white/60 truncate">
-                {user?.name || "Guest"}
+                {sanitize(user?.name || "Guest")}
               </p>
             </div>
             <button

@@ -14,6 +14,7 @@ import {
 import { useWardrobe } from "@/hooks/useWardrobe";
 import { WardrobeItemCard } from "@/components/features/WardrobeItemCard";
 import { WardrobeItemSkeleton } from "@/components/ui/Skeleton";
+import { wardrobeItemSchema } from "@/lib/validators";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 
@@ -36,6 +37,7 @@ export default function WardrobePage() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const onDrop = useCallback((accepted: File[]) => {
     const f = accepted[0];
@@ -61,10 +63,24 @@ export default function WardrobePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.name || !form.category) {
-      toast.error("Name and category are required");
+    // SECURITY: frontend input validation with Zod before anything is sent.
+    const parsed = wardrobeItemSchema.safeParse({
+      name: form.name,
+      category: form.category,
+      colour: form.colour,
+      price: form.price ? Number(form.price) : undefined,
+    });
+    if (!parsed.success) {
+      const errs: Record<string, string> = {};
+      for (const issue of parsed.error.issues) {
+        const key = String(issue.path[0]);
+        if (!errs[key]) errs[key] = issue.message;
+      }
+      setFieldErrors(errs);
+      toast.error("Please check the highlighted fields");
       return;
     }
+    setFieldErrors({});
     setSaving(true);
     try {
       const fd = new FormData();
@@ -141,49 +157,70 @@ export default function WardrobePage() {
               )}
             </div>
 
-            <div className="relative">
-              <TagIcon className={iconClass} />
-              <input
-                value={form.name}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, name: e.target.value }))
-                }
-                placeholder="Item name"
-                className={fieldClass}
-                style={{ border }}
-              />
+            <div>
+              <div className="relative">
+                <TagIcon className={iconClass} />
+                <input
+                  value={form.name}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, name: e.target.value }))
+                  }
+                  placeholder="Item name"
+                  className={fieldClass}
+                  style={{ border }}
+                />
+              </div>
+              {fieldErrors.name && (
+                <p className="mt-1 text-[11px] font-sans text-stone">
+                  {fieldErrors.name}
+                </p>
+              )}
             </div>
 
-            <div className="relative">
-              <Layers className={iconClass} />
-              <select
-                value={form.category}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, category: e.target.value }))
-                }
-                className={cn(fieldClass, "appearance-none cursor-pointer")}
-                style={{ border }}
-              >
-                <option value="">Category</option>
-                {categories.map((c) => (
-                  <option key={c} value={c}>
-                    {c}
-                  </option>
-                ))}
-              </select>
+            <div>
+              <div className="relative">
+                <Layers className={iconClass} />
+                <select
+                  value={form.category}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, category: e.target.value }))
+                  }
+                  className={cn(fieldClass, "appearance-none cursor-pointer")}
+                  style={{ border }}
+                >
+                  <option value="">Category</option>
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {fieldErrors.category && (
+                <p className="mt-1 text-[11px] font-sans text-stone">
+                  {fieldErrors.category}
+                </p>
+              )}
             </div>
 
-            <div className="relative">
-              <Palette className={iconClass} />
-              <input
-                value={form.colour}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, colour: e.target.value }))
-                }
-                placeholder="Colour"
-                className={fieldClass}
-                style={{ border }}
-              />
+            <div>
+              <div className="relative">
+                <Palette className={iconClass} />
+                <input
+                  value={form.colour}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, colour: e.target.value }))
+                  }
+                  placeholder="Colour"
+                  className={fieldClass}
+                  style={{ border }}
+                />
+              </div>
+              {fieldErrors.colour && (
+                <p className="mt-1 text-[11px] font-sans text-stone">
+                  {fieldErrors.colour}
+                </p>
+              )}
             </div>
 
             <div>
@@ -253,18 +290,25 @@ export default function WardrobePage() {
               </select>
             </div>
 
-            <div className="relative">
-              <DollarSign className={iconClass} />
-              <input
-                value={form.price}
-                onChange={(e) =>
-                  setForm((f) => ({ ...f, price: e.target.value }))
-                }
-                type="number"
-                placeholder="Purchase price (optional)"
-                className={fieldClass}
-                style={{ border }}
-              />
+            <div>
+              <div className="relative">
+                <DollarSign className={iconClass} />
+                <input
+                  value={form.price}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, price: e.target.value }))
+                  }
+                  type="number"
+                  placeholder="Purchase price (optional)"
+                  className={fieldClass}
+                  style={{ border }}
+                />
+              </div>
+              {fieldErrors.price && (
+                <p className="mt-1 text-[11px] font-sans text-stone">
+                  {fieldErrors.price}
+                </p>
+              )}
             </div>
 
             <button

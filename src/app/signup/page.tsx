@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import {
   User,
   Mail,
@@ -18,39 +17,19 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import { signup } from "@/lib/auth";
+import { registerSchema, type RegisterInput } from "@/lib/validators";
 import { useAuthContext } from "@/context/AuthContext";
 import { AuthLayout } from "@/components/layout/AuthLayout";
+import { PasswordStrength } from "@/components/ui/PasswordStrength";
 import toast from "react-hot-toast";
 
-const schema = z
-  .object({
-    name: z.string().min(2, "Name must be at least 2 characters"),
-    email: z.string().email("Enter a valid email"),
-    phone: z.string().optional(),
-    age: z.string().optional(),
-    occupation: z.string().optional(),
-    password: z.string().min(8, "Password must be at least 8 characters"),
-    confirmPassword: z.string(),
-  })
-  .refine((data) => data.password === data.confirmPassword, {
-    message: "Passwords do not match",
-    path: ["confirmPassword"],
-  });
+// NEXT_PUBLIC_API_URL is safe to expose: it is only the public API address,
+// never a secret.
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api";
 
-type FormData = z.infer<typeof schema>;
-
-const getPasswordStrength = (password: string) => {
-  if (!password) return { score: 0, label: "" };
-  let score = 0;
-  if (password.length >= 8) score += 1;
-  if (password.length >= 12) score += 1;
-  if (/[A-Z]/.test(password) && /[a-z]/.test(password)) score += 1;
-  if (/\d/.test(password) || /[^A-Za-z0-9]/.test(password)) score += 1;
-  const labels = ["Too short", "Weak", "Fair", "Good", "Strong"];
-  return { score, label: labels[score] };
-};
-
-const strengthColors = ["#C4314B", "#C4314B", "#C9A86C", "#14B8A6", "#0F7B6F"];
+// SECURITY: frontend validation mirrors the backend password policy
+// (8+ chars, uppercase, number, special character). See lib/validators.ts.
+type FormData = RegisterInput;
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
@@ -64,10 +43,9 @@ export default function SignupPage() {
     handleSubmit,
     watch,
     formState: { errors },
-  } = useForm<FormData>({ resolver: zodResolver(schema) });
+  } = useForm<FormData>({ resolver: zodResolver(registerSchema) });
 
   const password = watch("password", "");
-  const strength = getPasswordStrength(password);
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
@@ -210,30 +188,7 @@ export default function SignupPage() {
               )}
             </button>
           </div>
-          {password && (
-            <div className="mt-2">
-              <div className="flex gap-1">
-                {[1, 2, 3, 4].map((step) => (
-                  <div
-                    key={step}
-                    className="h-0.5 flex-1 rounded-full transition-colors duration-200"
-                    style={{
-                      backgroundColor:
-                        strength.score >= step
-                          ? strengthColors[strength.score]
-                          : "#E5E3DC",
-                    }}
-                  />
-                ))}
-              </div>
-              <p
-                className="mt-1 text-[11px] font-sans font-light"
-                style={{ color: strengthColors[strength.score] }}
-              >
-                {strength.label}
-              </p>
-            </div>
-          )}
+          <PasswordStrength password={password} />
           {errors.password && (
             <p className="mt-1 text-[11px] font-sans text-ruby">
               {errors.password.message}
@@ -299,6 +254,31 @@ export default function SignupPage() {
           )}
         </button>
       </form>
+
+      <div className="flex items-center gap-3 my-5">
+        <div className="flex-1 h-px bg-parchment" />
+        <span className="text-[11px] font-sans text-stone">or continue with</span>
+        <div className="flex-1 h-px bg-parchment" />
+      </div>
+
+      <button
+        type="button"
+        className="w-full h-12 flex items-center justify-center gap-2.5 bg-white rounded-lg text-[13px] font-sans font-normal text-obsidian hover:bg-parchment/20 transition-colors"
+        style={{ border: "0.5px solid #E5E3DC" }}
+        onClick={() => {
+          // SECURITY: Google OAuth - full redirect to the backend, which owns
+          // the OAuth secret. No tokens are handled by frontend JS.
+          window.location.href = `${API_URL}/auth/google`;
+        }}
+      >
+        <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908C16.658 14.422 17.64 12.114 17.64 9.2z" />
+          <path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" />
+          <path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71 0-.593.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z" />
+          <path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z" />
+        </svg>
+        Continue with Google
+      </button>
 
       <p className="text-center text-[11px] font-sans text-stone mt-5">
         Already have an account?{" "}
