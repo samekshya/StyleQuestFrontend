@@ -1,3 +1,7 @@
+// OOTD Community shapes live in their own file; re-exported so every consumer
+// keeps importing from "@/types".
+export * from "./community";
+
 export interface User {
   id: string;
   name: string;
