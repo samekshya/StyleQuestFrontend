@@ -23,6 +23,13 @@ export interface UserPreferences {
   occasions?: string[];
   location?: string;
   budget?: string;
+  styleGoals?: string[];
+  shoppingFrequency?: string;
+  shoppingPriority?: string;
+  fitPreference?: string;
+  comfortPriorities?: string[];
+  preferredFabrics?: string[];
+  avoidFabrics?: string[];
 }
 
 export interface WardrobeItem {
