@@ -32,6 +32,7 @@ const navItems = [
   { label: "Report", href: "/report", icon: BarChart3 },
   { label: "AI Stylist", href: "/ai-stylist", icon: Sparkles },
   { label: "Plan Tomorrow", href: "/plan-tomorrow", icon: Calendar },
+  { label: "Calendar", href: "/calendar", icon: Calendar },
   { label: "Style DNA", href: "/style-dna", icon: Dna },
   { label: "Colour Profile", href: "/colour-profile", icon: Palette },
   { label: "Profile", href: "/profile", icon: User },
