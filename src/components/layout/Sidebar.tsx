@@ -11,6 +11,7 @@ import {
   Sparkles,
   Calendar,
   Dna,
+  Palette,
   User,
   Lock,
   LogOut,
@@ -27,6 +28,7 @@ const navItems = [
   { label: "AI Stylist", href: "/ai-stylist", icon: Sparkles },
   { label: "Plan Tomorrow", href: "/plan-tomorrow", icon: Calendar },
   { label: "Style DNA", href: "/style-dna", icon: Dna },
+  { label: "Colour Profile", href: "/colour-profile", icon: Palette },
   { label: "Profile", href: "/profile", icon: User },
   { label: "Privacy Settings", href: "/privacy", icon: Lock },
 ];
