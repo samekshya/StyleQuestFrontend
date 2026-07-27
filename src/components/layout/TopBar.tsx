@@ -20,6 +20,7 @@ const pageTitles: Record<string, string> = {
   "/packing": "Packing Assistant",
   "/style-dna": "Style DNA",
   "/colour-profile": "Colour Profile",
+  "/body-profile": "Body Profile",
   "/profile": "Profile",
   "/subscription": "Subscription",
   "/privacy": "Privacy Settings",
