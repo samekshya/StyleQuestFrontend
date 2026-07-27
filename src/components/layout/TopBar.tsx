@@ -11,6 +11,7 @@ import Link from "next/link";
 const pageTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/wardrobe": "My Wardrobe",
+  "/shopping": "Shopping Assistant",
   "/saved-outfits": "Saved Outfits",
   "/report": "Weekly Report",
   "/ai-stylist": "AI Stylist",

@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Shirt,
+  Search,
+  ShoppingBag,
   Heart,
   BarChart3,
   Sparkles,
@@ -24,6 +26,8 @@ import { useAuthContext } from "@/context/AuthContext";
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { label: "My Wardrobe", href: "/wardrobe", icon: Shirt },
+  { label: "Gap Analysis", href: "/gap-analysis", icon: Search },
+  { label: "Shopping Assistant", href: "/shopping", icon: ShoppingBag },
   { label: "Saved Outfits", href: "/saved-outfits", icon: Heart },
   { label: "Report", href: "/report", icon: BarChart3 },
   { label: "AI Stylist", href: "/ai-stylist", icon: Sparkles },
