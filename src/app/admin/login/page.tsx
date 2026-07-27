@@ -7,6 +7,7 @@ import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { ShieldCheck, Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { login } from "@/lib/auth";
+import { useAuthContext } from "@/context/AuthContext";
 import toast from "react-hot-toast";
 
 const schema = z.object({
@@ -19,6 +20,7 @@ const border = "0.5px solid #E5E3DC";
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const { setUser } = useAuthContext();
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
 
@@ -41,7 +43,8 @@ export default function AdminLoginPage() {
         toast.error("Not authorised as admin");
         return;
       }
-      router.push("/admin/dashboard");
+      setUser(res.user);
+      router.replace("/admin/dashboard");
     } catch (err: unknown) {
       // SECURITY: account lockout and rate limit feedback without revealing
       // remaining attempts.
