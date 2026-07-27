@@ -13,6 +13,7 @@ import {
   Dna,
   Palette,
   User,
+  CreditCard,
   Lock,
   LogOut,
 } from "lucide-react";
@@ -30,6 +31,7 @@ const navItems = [
   { label: "Style DNA", href: "/style-dna", icon: Dna },
   { label: "Colour Profile", href: "/colour-profile", icon: Palette },
   { label: "Profile", href: "/profile", icon: User },
+  { label: "Subscription", href: "/subscription", icon: CreditCard },
   { label: "Privacy Settings", href: "/privacy", icon: Lock },
 ];
 

@@ -18,6 +18,7 @@ const pageTitles: Record<string, string> = {
   "/style-dna": "Style DNA",
   "/colour-profile": "Colour Profile",
   "/profile": "Profile",
+  "/subscription": "Subscription",
   "/privacy": "Privacy Settings",
   "/gap-analysis": "Gap Analysis",
   "/feedback": "Today's Feedback",
