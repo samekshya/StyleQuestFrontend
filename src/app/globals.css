@@ -49,6 +49,16 @@
   }
 }
 
+@keyframes landing-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
 @layer utilities {
   .animate-typing-dot {
     animation: typing-dot 1.2s ease-in-out infinite;
@@ -62,6 +72,10 @@
     animation: loading-dot 1s ease-in-out infinite;
   }
 
+  .animate-landing-float {
+    animation: landing-float 4s ease-in-out infinite;
+  }
+
   .scrollbar-hide {
     -ms-overflow-style: none;
     scrollbar-width: none;
@@ -72,5 +86,11 @@
 
   .card-border {
     border: 0.5px solid #E5E3DC;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-landing-float {
+    animation: none;
   }
 }
