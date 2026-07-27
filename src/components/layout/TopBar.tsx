@@ -17,6 +17,7 @@ const pageTitles: Record<string, string> = {
   "/ai-stylist": "AI Stylist",
   "/plan-tomorrow": "Plan Tomorrow",
   "/calendar": "Calendar and Events",
+  "/packing": "Packing Assistant",
   "/style-dna": "Style DNA",
   "/colour-profile": "Colour Profile",
   "/profile": "Profile",
