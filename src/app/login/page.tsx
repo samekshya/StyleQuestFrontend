@@ -34,12 +34,16 @@ export default function LoginPage() {
   } = useForm<LoginInput>({ resolver: zodResolver(loginSchema) });
 
   const finishLogin = (user: User) => {
+    // setUser runs before navigation so the destination route reads an
+    // already-populated AuthContext on its first render. router.replace (not
+    // push) keeps the login page out of history, so the back button cannot
+    // return a signed-in user to it.
     setUser(user);
     toast.success("Welcome back!");
     if (user.onboardingComplete) {
-      router.push("/dashboard");
+      router.replace("/dashboard");
     } else {
-      router.push("/onboarding");
+      router.replace("/onboarding");
     }
   };
 
