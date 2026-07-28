@@ -36,14 +36,28 @@ const httpUrlSchema = z.url().refine((value) => {
   }
 }, "Expected an http(s) URL");
 
-// Display-only field: an occasion the backend adds later degrades to "other"
-// instead of blanking the whole feed.
-const occasionSchema = z.enum(COMMUNITY_OCCASIONS).catch("other");
+// Display-only field: an occasion the backend adds later degrades to null (the
+// card simply omits the tag) instead of blanking the whole feed.
+const occasionSchema = z
+  .enum(COMMUNITY_OCCASIONS)
+  .nullish()
+  .transform((value) => value ?? null)
+  .catch(null);
+
+// A snapshot item only has to carry a category. Missing name/colour become null
+// so the summary can omit them rather than printing an empty fragment.
+const nullableText = z
+  .string()
+  .nullish()
+  .transform((value) => {
+    const trimmed = value?.trim();
+    return trimmed ? trimmed : null;
+  });
 
 const postItemSchema = z.object({
-  name: z.string(),
+  name: nullableText,
   category: z.string(),
-  color: z.string(),
+  color: nullableText,
 });
 
 export const communityPostSchema = z.object({
@@ -53,15 +67,27 @@ export const communityPostSchema = z.object({
     width: z.number().int().positive(),
     height: z.number().int().positive(),
   }),
-  caption: z.string().nullable(),
+  // Kept verbatim (not trimmed) so the member's own line breaks survive.
+  caption: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? null),
   occasion: occasionSchema,
-  createdAt: z.iso.datetime(),
+  // Deliberately only checked as a string: an unexpected date format is a
+  // formatting problem for one card, not a reason to reject the whole feed.
+  // CommunityPostCard renders an unparseable value as no date at all.
+  createdAt: z.string(),
   author: z.object({
     displayName: z.string().min(1),
-    avatarUrl: z.string().nullable(),
+    // An avatar is decoration: anything that is not a usable http(s) URL
+    // degrades to initials rather than discarding the whole post.
+    avatarUrl: httpUrlSchema
+      .nullish()
+      .transform((value) => value ?? null)
+      .catch(null),
   }),
   outfit: z.object({
-    name: z.string(),
+    name: nullableText,
     items: z.array(postItemSchema),
   }),
   isOwner: z.boolean(),

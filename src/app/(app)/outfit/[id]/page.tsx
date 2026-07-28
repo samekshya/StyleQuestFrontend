@@ -2,16 +2,10 @@
 
 import React, { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import {
-  ArrowLeft,
-  Heart,
-  Share2,
-  Sparkles,
-  Shirt,
-  Check,
-} from "lucide-react";
+import { ArrowLeft, Heart, Sparkles, Shirt, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tag } from "@/components/ui/Tag";
+import { ShareOotdButton } from "@/components/features/ShareOotdButton";
 import api from "@/lib/api";
 import type { Outfit } from "@/types";
 import toast from "react-hot-toast";
@@ -24,6 +18,7 @@ export default function OutfitDetailPage() {
   const [outfit, setOutfit] = useState<Outfit | null>(null);
   const [loading, setLoading] = useState(true);
   const [isFav, setIsFav] = useState(false);
+  const [saving, setSaving] = useState(false);
   const [checkedItems, setCheckedItems] = useState<string[]>([]);
 
   useEffect(() => {
@@ -39,7 +34,10 @@ export default function OutfitDetailPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
+  // PATCH /outfits/:id/favourite toggles, so the local state is only flipped
+  // once the backend has accepted the change.
   const handleSave = async () => {
+    setSaving(true);
     try {
       await api.patch(`/outfits/${id}/favourite`);
       setIsFav(!isFav);
@@ -48,7 +46,22 @@ export default function OutfitDetailPage() {
       );
     } catch {
       toast.error("Something went wrong. Please try again.");
+    } finally {
+      setSaving(false);
     }
+  };
+
+  /**
+   * Makes sure this outfit is saved before it can be shared. It reuses the same
+   * favourite endpoint as the Save button and never creates a second outfit -
+   * the id on screen stays the id that gets published.
+   */
+  const ensureSaved = async () => {
+    if (isFav) {
+      toast("This outfit is already saved.");
+      return;
+    }
+    await handleSave();
   };
 
   const toggleItem = (itemId: string) =>
@@ -92,8 +105,9 @@ export default function OutfitDetailPage() {
         Back to dashboard
       </button>
 
-      <div className="flex gap-10 items-start">
-        <div className="flex-1 min-w-0">
+      {/* Stacks on phones so the detail panel never forces horizontal scroll. */}
+      <div className="flex flex-col lg:flex-row gap-8 lg:gap-10 items-start">
+        <div className="w-full lg:flex-1 min-w-0">
           <div
             className="h-[400px] bg-ivory rounded-xl flex items-center justify-center mb-4 overflow-hidden"
             style={{ border }}
@@ -121,8 +135,8 @@ export default function OutfitDetailPage() {
           </div>
         </div>
 
-        <div className="w-[380px] flex-shrink-0">
-          <h1 className="font-serif italic text-[34px] text-obsidian leading-tight mb-4">
+        <div className="w-full lg:w-[380px] lg:flex-shrink-0 min-w-0">
+          <h1 className="font-serif italic text-[28px] sm:text-[34px] text-obsidian leading-tight mb-4 break-words">
             {outfit.name}
           </h1>
 
@@ -211,22 +225,24 @@ export default function OutfitDetailPage() {
             </p>
           </div>
 
-          <div className="flex gap-3">
+          <div className="space-y-3">
             <button
               onClick={handleSave}
-              className="flex-1 h-12 flex items-center justify-center gap-2 bg-obsidian text-ivory text-[13px] font-sans font-medium tracking-[0.02em] rounded-lg hover:bg-obsidian/90 transition-colors"
+              disabled={saving}
+              className="w-full h-12 flex items-center justify-center gap-2 bg-obsidian text-ivory text-[13px] font-sans font-medium tracking-[0.02em] rounded-lg hover:bg-obsidian/90 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
             >
               <Heart className={cn("h-4 w-4", isFav && "fill-current")} />
               {isFav ? "Saved" : "Save outfit"}
             </button>
-            <button
-              onClick={() => toast("Share coming soon")}
-              className="h-12 px-5 flex items-center justify-center gap-2 bg-white rounded-lg text-[13px] font-sans font-medium tracking-[0.02em] text-obsidian hover:bg-parchment/40 transition-colors"
-              style={{ border }}
-            >
-              <Share2 className="h-4 w-4" />
-              Share
-            </button>
+
+            {/* Community sharing. The outfit object below is the record loaded
+                from /outfits/:id, so its real id is what gets published. */}
+            <ShareOotdButton
+              outfit={outfit}
+              isFavourite={isFav}
+              onSaveOutfit={ensureSaved}
+              saving={saving}
+            />
           </div>
         </div>
       </div>

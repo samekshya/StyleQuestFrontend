@@ -13,6 +13,7 @@ const AUTH_ROUTES = [
   "/wardrobe",
   "/saved-outfits",
   "/outfit",
+  "/community",
   "/report",
   "/ai-stylist",
   "/plan-tomorrow",

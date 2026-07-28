@@ -62,6 +62,31 @@ export const WardrobeItemSkeleton = () => {
   );
 };
 
+export const CommunityPostSkeleton = () => {
+  return (
+    <div
+      className="bg-white rounded-xl overflow-hidden"
+      style={{ border: "0.5px solid #E5E3DC" }}
+    >
+      <Skeleton className="w-full rounded-none" style={{ aspectRatio: "4 / 5" }} />
+      <div className="p-4 sm:p-5 space-y-3">
+        <div className="flex items-center gap-2.5">
+          <Skeleton className="h-8 w-8" circle />
+          <div className="flex-1 space-y-1.5">
+            <Skeleton className="h-3.5 w-1/2" />
+            <Skeleton className="h-3 w-1/3" />
+          </div>
+        </div>
+        <Skeleton className="h-3.5 w-3/4" />
+        <div className="flex gap-1.5">
+          <Skeleton className="h-5 w-20 rounded-full" />
+          <Skeleton className="h-5 w-16 rounded-full" />
+        </div>
+      </div>
+    </div>
+  );
+};
+
 export const StatCardSkeleton = () => {
   return (
     <div

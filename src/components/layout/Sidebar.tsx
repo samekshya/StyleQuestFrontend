@@ -10,6 +10,7 @@ import {
   ShoppingBag,
   Luggage,
   Heart,
+  Users,
   BarChart3,
   Sparkles,
   Calendar,
@@ -31,6 +32,7 @@ const navItems = [
   { label: "Gap Analysis", href: "/gap-analysis", icon: Search },
   { label: "Shopping Assistant", href: "/shopping", icon: ShoppingBag },
   { label: "Saved Outfits", href: "/saved-outfits", icon: Heart },
+  { label: "Community", href: "/community", icon: Users },
   { label: "Report", href: "/report", icon: BarChart3 },
   { label: "AI Stylist", href: "/ai-stylist", icon: Sparkles },
   { label: "Plan Tomorrow", href: "/plan-tomorrow", icon: Calendar },
@@ -119,7 +121,7 @@ export const Sidebar = ({ isOpen = false, onClose }: SidebarProps) => {
         >
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-emerald flex items-center justify-center text-white text-[11px] font-sans font-medium flex-shrink-0">
-              {user ? getInitials(user.name) : "U"}
+              {getInitials(user?.name, "U")}
             </div>
             <div className="flex-1 min-w-0">
               {/* SECURITY: XSS sanitization on user-originated content */}

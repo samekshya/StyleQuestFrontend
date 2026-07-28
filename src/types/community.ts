@@ -32,14 +32,18 @@ export interface CommunityPostImage {
 
 // The publication-time snapshot: name, category and colour only. No prices,
 // wear counts, image urls or item ids are ever exposed by the backend.
+//
+// `name` and `color` are typed nullable because the snapshot is taken from
+// wardrobe items that may have been saved without them; only `category` is
+// guaranteed. The UI must render a missing value as absent, never as "null".
 export interface CommunityPostItem {
-  name: string;
+  name: string | null;
   category: string;
-  color: string;
+  color: string | null;
 }
 
 export interface CommunityPostOutfit {
-  name: string;
+  name: string | null;
   items: CommunityPostItem[];
 }
 
@@ -52,7 +56,9 @@ export interface CommunityPost {
   id: string;
   image: CommunityPostImage;
   caption: string | null;
-  occasion: CommunityOccasion;
+  // The backend derives an occasion when one is not supplied, but the DTO
+  // permits null, so the card treats it as an optional detail.
+  occasion: CommunityOccasion | null;
   createdAt: string;
   author: CommunityPostAuthor;
   outfit: CommunityPostOutfit;

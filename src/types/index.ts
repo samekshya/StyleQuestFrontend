@@ -59,6 +59,10 @@ export interface Outfit {
   items: WardrobeItem[];
   imageUrl?: string;
   isFavourite: boolean;
+  // Set once the outfit has been marked as worn. Together with isFavourite this
+  // is what makes an outfit a *saved* outfit rather than a transient suggestion,
+  // which is the backend's precondition for publishing it to the Community.
+  isWorn?: boolean;
   isAiGenerated?: boolean;
   notes?: string;
   createdAt: string;
