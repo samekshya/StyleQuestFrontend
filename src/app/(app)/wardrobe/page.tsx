@@ -26,6 +26,10 @@ const border = "0.5px solid #E5E3DC";
 
 export default function WardrobePage() {
   const { items, loading, addItem, deleteItem } = useWardrobe();
+  // Defence in depth: useWardrobe already unwraps the { count, items } envelope
+  // and always holds an array, but the grid must never call .map on whatever a
+  // future API change hands back.
+  const wardrobeItems = Array.isArray(items) ? items : [];
   const [form, setForm] = useState({
     name: "",
     category: "",
@@ -351,7 +355,8 @@ export default function WardrobePage() {
           </h2>
           {!loading && (
             <span className="text-[12px] font-sans font-light text-stone">
-              {items.length} {items.length === 1 ? "item" : "items"}
+              {wardrobeItems.length}{" "}
+              {wardrobeItems.length === 1 ? "item" : "items"}
             </span>
           )}
         </div>
@@ -362,7 +367,7 @@ export default function WardrobePage() {
               <WardrobeItemSkeleton key={i} />
             ))}
           </div>
-        ) : items.length === 0 ? (
+        ) : wardrobeItems.length === 0 ? (
           <div className="text-center py-20">
             <p className="font-serif italic text-[22px] text-obsidian mb-2">
               Your wardrobe is empty
@@ -373,7 +378,7 @@ export default function WardrobePage() {
           </div>
         ) : (
           <div className="grid grid-cols-3 gap-5">
-            {items.map((item) => (
+            {wardrobeItems.map((item) => (
               <WardrobeItemCard
                 key={item.id}
                 item={item}

@@ -91,7 +91,7 @@ export const AdminSidebar = () => {
         >
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 rounded-full bg-ruby flex items-center justify-center text-white text-[11px] font-sans font-medium flex-shrink-0">
-              {user ? getInitials(user.name) : "A"}
+              {getInitials(user?.name, "A")}
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-[12px] font-sans font-light text-white/60 truncate">

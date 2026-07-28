@@ -84,7 +84,7 @@ export default function AdminUserDetailPage() {
             <div className="flex items-center gap-4 mb-6">
               <div className="w-16 h-16 rounded-full bg-obsidian flex items-center justify-center flex-shrink-0">
                 <span className="font-serif text-[22px] text-ivory">
-                  {getInitials(user.name)}
+                  {getInitials(user.name, "?")}
                 </span>
               </div>
               <div>

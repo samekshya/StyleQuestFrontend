@@ -13,6 +13,7 @@ const pageTitles: Record<string, string> = {
   "/wardrobe": "My Wardrobe",
   "/shopping": "Shopping Assistant",
   "/saved-outfits": "Saved Outfits",
+  "/community": "Community",
   "/report": "Weekly Report",
   "/ai-stylist": "AI Stylist",
   "/plan-tomorrow": "Plan Tomorrow",
@@ -96,7 +97,7 @@ export const TopBar = ({ onToggleSidebar }: TopBarProps) => {
             onClick={() => setDropdownOpen(!dropdownOpen)}
             className="w-8 h-8 rounded-full bg-emerald flex items-center justify-center text-white text-[11px] font-sans font-medium hover:ring-2 hover:ring-emerald/30 transition-all"
           >
-            {user ? getInitials(user.name) : "U"}
+            {getInitials(user?.name, "U")}
           </button>
 
           {dropdownOpen && (

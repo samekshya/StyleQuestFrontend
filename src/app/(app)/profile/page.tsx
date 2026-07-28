@@ -118,7 +118,7 @@ export default function ProfilePage() {
             <div className="flex items-center gap-5 mb-6">
               <div className="w-20 h-20 rounded-full bg-obsidian flex items-center justify-center flex-shrink-0">
                 <span className="font-serif text-[28px] text-ivory">
-                  {user ? getInitials(user.name) : "SQ"}
+                  {getInitials(user?.name, "SQ")}
                 </span>
               </div>
               <div className="flex-1 min-w-0">
