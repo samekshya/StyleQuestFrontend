@@ -108,11 +108,11 @@ export interface MonthlyScore {
 
 export interface StyleDNA {
   dominantStyle: string;
-  colourPersonality: string;
-  occasionBalance: Record<string, number>;
-  topColours: string[];
+  colourPersonality?: string;
+  occasionBalance?: Record<string, number>;
+  topColours?: string[];
   styleScore: number;
-  archetypes: string[];
+  archetypes?: string[];
   colourDistribution: Record<string, number>;
   insights: StyleInsight[];
   monthlyScores: MonthlyScore[];

@@ -54,8 +54,13 @@ export const logout = async (): Promise<void> => {
 };
 
 export const getCurrentUser = async (): Promise<User> => {
-  const response = await api.get<User>("/auth/me");
-  return response.data;
+  // Backend wraps the payload as { success, user }; the raw Mongoose document
+  // inside it does not always serialize its "id" virtual, so fall back to _id.
+  const response = await api.get<{ success: boolean; user: User & { _id?: string } }>(
+    "/auth/me"
+  );
+  const rawUser = response.data.user;
+  return { ...rawUser, id: rawUser.id ?? rawUser._id ?? "" };
 };
 
 // SECURITY: TOTP MFA endpoints

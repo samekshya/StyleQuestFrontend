@@ -2,8 +2,25 @@
 
 import { useState, useEffect, useCallback } from "react";
 import api from "@/lib/api";
-import type { Outfit } from "@/types";
+import type { Outfit, WardrobeItem } from "@/types";
 import toast from "react-hot-toast";
+
+// Raw outfits come back from the backend as Mongoose documents: "_id" instead
+// of "id", and "aiConfidence" instead of "confidence". Map them onto the
+// frontend's Outfit shape so ids used for keys/links/favourite calls are real.
+const normalizeItem = (raw: WardrobeItem & { _id?: string }): WardrobeItem => ({
+  ...raw,
+  id: raw.id ?? raw._id ?? "",
+});
+
+const normalizeOutfit = (
+  raw: Outfit & { _id?: string; aiConfidence?: number }
+): Outfit => ({
+  ...raw,
+  id: raw.id ?? raw._id ?? "",
+  confidence: raw.confidence ?? raw.aiConfidence ?? 0,
+  items: Array.isArray(raw.items) ? raw.items.map(normalizeItem) : [],
+});
 
 export const useOutfits = (autoFetch = true) => {
   const [outfits, setOutfits] = useState<Outfit[]>([]);
@@ -18,12 +35,15 @@ export const useOutfits = (autoFetch = true) => {
         const params = new URLSearchParams();
         if (filters?.occasion) params.append("occasion", filters.occasion);
         if (filters?.weather) params.append("weather", filters.weather);
-        const response = await api.get<Outfit[]>(
-          `/outfits?${params.toString()}`
+        // Backend route is /outfits/suggestions; it returns { success, outfits, weather }.
+        const response = await api.get<{ success: boolean; outfits: Outfit[] }>(
+          `/outfits/suggestions?${params.toString()}`
         );
-        setOutfits(response.data);
+        setOutfits(response.data.outfits.map(normalizeOutfit));
       } catch {
-        setError("Failed to load outfits");
+        setError(
+          "We couldn't load your outfit suggestions. Please check your connection and try again."
+        );
       } finally {
         setLoading(false);
       }
@@ -34,10 +54,15 @@ export const useOutfits = (autoFetch = true) => {
   const fetchSaved = useCallback(async () => {
     try {
       setLoading(true);
-      const response = await api.get<Outfit[]>("/outfits/saved");
-      setOutfits(response.data);
+      setError(null);
+      const response = await api.get<{ success: boolean; outfits: Outfit[] }>(
+        "/outfits/saved"
+      );
+      setOutfits(response.data.outfits.map(normalizeOutfit));
     } catch {
-      setError("Failed to load saved outfits");
+      setError(
+        "We couldn't load your saved outfits. Please check your connection and try again."
+      );
     } finally {
       setLoading(false);
     }
@@ -46,7 +71,8 @@ export const useOutfits = (autoFetch = true) => {
   const toggleFavourite = async (id: string) => {
     const wasFavourite = outfits.find((o) => o.id === id)?.isFavourite;
     try {
-      await api.patch(`/outfits/${id}/favourite`);
+      // Backend route is POST /outfits/:id/favourite, not PATCH.
+      await api.post(`/outfits/${id}/favourite`);
       setOutfits((prev) =>
         prev.map((o) =>
           o.id === id ? { ...o, isFavourite: !o.isFavourite } : o

@@ -38,13 +38,28 @@ export default function AIStylistPage() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    setSessionId(crypto.randomUUID());
     api
-      .get("/chat/history")
-      .then((r) => {
-        const raw: HistoryMessage[] = Array.isArray(r.data)
-          ? r.data
-          : r.data?.messages || [];
+      .get<{ success: boolean; sessions: { _id: string; lastMessage: string; updatedAt: string }[] }>(
+        "/chat/sessions"
+      )
+      .then(async (r) => {
+        const sessions = r.data.sessions || [];
+        // Sessions are sorted most-recent-first; resume that one, or start a
+        // fresh session for a user with no prior conversation.
+        const mostRecentSessionId = sessions[0]?._id;
+        if (!mostRecentSessionId) {
+          setSessionId(crypto.randomUUID());
+          setMessages([]);
+          return;
+        }
+
+        setSessionId(mostRecentSessionId);
+        const history = await api.get<{ success: boolean; messages: HistoryMessage[] }>(
+          `/chat/history/${mostRecentSessionId}`
+        );
+        const raw: HistoryMessage[] = Array.isArray(history.data)
+          ? history.data
+          : history.data?.messages || [];
         setMessages(
           raw.map((m, i) => ({
             id: m.id || `history-${i}`,
@@ -54,7 +69,10 @@ export default function AIStylistPage() {
           }))
         );
       })
-      .catch(() => setMessages([]));
+      .catch(() => {
+        setSessionId(crypto.randomUUID());
+        setMessages([]);
+      });
   }, []);
 
   useEffect(() => {

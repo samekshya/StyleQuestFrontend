@@ -28,8 +28,7 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
-// Pages where a 401 must NOT trigger a redirect (we are already on them, or
-// they probe /auth/me to check session state).
+// Pages where a 401 must NOT trigger a redirect (we are already on them).
 const AUTH_PAGES = ["/login", "/signup", "/admin/login", "/auth/google/callback"];
 
 api.interceptors.response.use(
@@ -39,9 +38,17 @@ api.interceptors.response.use(
     // user to login. The cookie is HttpOnly so there is nothing to clean up
     // client-side; the backend clears it on logout.
     if (error.response?.status === 401 && typeof window !== "undefined") {
+      // AuthProvider probes /auth/me on every page, including public ones
+      // like the landing page, just to learn whether a session exists. A 401
+      // there means "not logged in", not "session expired" - it must not
+      // force a redirect, or unauthenticated visitors get bounced off public
+      // pages. Only 401s from other endpoints represent an actual
+      // authenticated action failing mid-session.
+      const requestUrl: string = error.config?.url ?? "";
+      const isAuthProbe = requestUrl.includes("/auth/me");
       const path = window.location.pathname;
       const onAuthPage = AUTH_PAGES.some((p) => path.startsWith(p));
-      if (!onAuthPage) {
+      if (!isAuthProbe && !onAuthPage) {
         window.location.href = "/login";
       }
     }

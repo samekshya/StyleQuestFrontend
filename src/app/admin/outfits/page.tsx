@@ -1,26 +1,62 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Search, Shirt, Sparkles } from "lucide-react";
+import { Search, Shirt } from "lucide-react";
 import api from "@/lib/api";
-import toast from "react-hot-toast";
-import type { Outfit } from "@/types";
 import { Tag } from "@/components/ui/Tag";
 
 const border = "0.5px solid #E5E3DC";
 
+// GET /admin/outfits returns a cross-user catalogue: raw field is
+// "aiConfidence" (not "confidence"), and each outfit carries its owning
+// user's name/email (populated, or null if deleted).
+interface AdminOutfit {
+  id: string;
+  name: string;
+  occasion: string;
+  weather?: string;
+  aiConfidence: number;
+  isFavourite: boolean;
+  isWorn: boolean;
+  createdAt: string;
+  owner: { id: string; name: string; email: string } | null;
+}
+
 export default function AdminOutfitsPage() {
-  const [outfits, setOutfits] = useState<Outfit[]>([]);
+  const [outfits, setOutfits] = useState<AdminOutfit[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState("");
   const [occasionFilter, setOccasionFilter] = useState("all");
 
   useEffect(() => {
-    api
-      .get<Outfit[]>("/admin/outfits")
-      .then((r) => setOutfits(r.data))
-      .catch(() => toast.error("Could not load outfits"))
-      .finally(() => setLoading(false));
+    // "ignore" guards against this effect firing twice for the same mount
+    // (React Strict Mode in dev re-runs effects once), so a stale response
+    // from the first run can't overwrite state set by the second, and the
+    // error path can't apply twice either.
+    let ignore = false;
+
+    const loadOutfits = async () => {
+      setLoading(true);
+      setError(false);
+      try {
+        const r = await api.get<{ success: boolean; count: number; outfits: AdminOutfit[] }>(
+          "/admin/outfits"
+        );
+        if (ignore) return;
+        setOutfits(r.data.outfits ?? []);
+      } catch {
+        if (ignore) return;
+        setError(true);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    };
+
+    loadOutfits();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const filtered = outfits.filter((o) => {
@@ -62,6 +98,11 @@ export default function AdminOutfitsPage() {
         </select>
       </div>
 
+      {error ? (
+        <p className="text-[13px] font-sans font-light text-stone text-center py-16">
+          Unable to load this data right now
+        </p>
+      ) : (
       <div className="grid grid-cols-4 gap-5">
         {loading
           ? Array.from({ length: 12 }).map((_, i) => (
@@ -81,21 +122,24 @@ export default function AdminOutfitsPage() {
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2 mb-2">
                     <h3 className="font-serif italic text-[14px] text-obsidian leading-tight">{outfit.name}</h3>
-                    {outfit.isAiGenerated && (
-                      <Sparkles className="h-3.5 w-3.5 text-sapphire flex-shrink-0 mt-0.5" />
-                    )}
                   </div>
                   {outfit.occasion && (
                     <Tag variant="occasion">{outfit.occasion}</Tag>
                   )}
+                  <p className="text-[11px] font-sans font-light text-stone/70 mt-2 truncate">
+                    {outfit.owner ? `${outfit.owner.name} · ${outfit.owner.email}` : "Owner deleted"}
+                  </p>
                 </div>
               </div>
             ))}
       </div>
+      )}
 
-      {!loading && filtered.length === 0 && (
+      {!error && !loading && filtered.length === 0 && (
         <div className="py-16 text-center">
-          <p className="text-[13px] font-sans font-light text-stone">No outfits match your search.</p>
+          <p className="text-[13px] font-sans font-light text-stone">
+            {outfits.length === 0 ? "No outfits found." : "No outfits match your search."}
+          </p>
         </div>
       )}
     </div>

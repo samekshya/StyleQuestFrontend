@@ -61,9 +61,16 @@ export default function StyleDNAPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // The backend's StyleDNA record stores the field as `archetype`; the UI's
+    // `dominantStyle` is the display name for the same value.
+    type StyleDNARecord = Omit<StyleDNA, "dominantStyle"> & { archetype?: string };
+
     api
-      .get<StyleDNA>("/report/style-dna")
-      .then((r) => setData(r.data))
+      .get<{ success: boolean; dna: StyleDNARecord }>("/report/style-dna")
+      .then((r) => {
+        const dna = r.data.dna;
+        setData({ ...dna, dominantStyle: dna.archetype || "" });
+      })
       .catch(() => toast.error("Something went wrong. Please try again."))
       .finally(() => setLoading(false));
   }, []);

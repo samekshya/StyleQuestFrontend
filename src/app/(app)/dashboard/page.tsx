@@ -7,6 +7,7 @@ import { useOutfits } from "@/hooks/useOutfits";
 import { useWardrobe } from "@/hooks/useWardrobe";
 import { OutfitCard } from "@/components/features/OutfitCard";
 import { OutfitCardSkeleton } from "@/components/ui/Skeleton";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 const occasionOptions = ["casual", "work", "college", "date-night", "gym", "formal"];
 const weatherOptions = ["sunny", "cloudy", "rainy", "cold"];
@@ -24,7 +25,7 @@ const formatOption = (value: string) =>
 export default function DashboardPage() {
   const { user } = useAuthContext();
   const firstName = user?.name?.split(" ")[0] || "there";
-  const { outfits, loading, fetchOutfits, toggleFavourite } = useOutfits();
+  const { outfits, loading, error, fetchOutfits, toggleFavourite } = useOutfits();
   const { items } = useWardrobe();
   const [occasion, setOccasion] = useState("");
   const [weather, setWeather] = useState("");
@@ -142,21 +143,27 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      <div className="grid grid-cols-3 gap-5">
-        {loading
-          ? Array.from({ length: 6 }).map((_, i) => (
-              <OutfitCardSkeleton key={i} />
-            ))
-          : outfits.slice(0, 6).map((outfit) => (
-              <OutfitCard
-                key={outfit.id}
-                outfit={outfit}
-                onToggleFavourite={toggleFavourite}
-              />
-            ))}
-      </div>
+      {loading ? (
+        <div className="grid grid-cols-3 gap-5">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <OutfitCardSkeleton key={i} />
+          ))}
+        </div>
+      ) : error ? (
+        <ErrorState message={error} onRetry={() => fetchOutfits()} />
+      ) : (
+        <div className="grid grid-cols-3 gap-5">
+          {outfits.slice(0, 6).map((outfit) => (
+            <OutfitCard
+              key={outfit.id}
+              outfit={outfit}
+              onToggleFavourite={toggleFavourite}
+            />
+          ))}
+        </div>
+      )}
 
-      {!loading && outfits.length === 0 && (
+      {!loading && !error && outfits.length === 0 && (
         <div className="flex flex-col items-center text-center py-20">
           <Shirt className="h-12 w-12 text-stone mb-4" strokeWidth={1.5} />
           <p className="font-serif italic text-[22px] text-obsidian mb-2">

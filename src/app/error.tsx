@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const gemstones = ["#0F7B6F", "#1E56A0", "#C4314B", "#14B8A6"];
 
@@ -12,6 +13,11 @@ export default function Error({
   error: Error;
   reset: () => void;
 }) {
+  const pathname = usePathname();
+  const isAdmin = pathname?.startsWith("/admin");
+  const homeHref = isAdmin ? "/admin/dashboard" : "/dashboard";
+  const homeLabel = isAdmin ? "Go to admin dashboard" : "Go to dashboard";
+
   useEffect(() => {
     console.error(error);
   }, [error]);
@@ -33,11 +39,11 @@ export default function Error({
           Try again
         </button>
         <Link
-          href="/dashboard"
+          href={homeHref}
           className="h-12 px-6 bg-white text-obsidian text-[13px] font-sans font-medium tracking-[0.02em] rounded-lg hover:bg-parchment/40 transition-colors inline-flex items-center"
           style={{ border: "0.5px solid #E5E3DC" }}
         >
-          Go home
+          {homeLabel}
         </Link>
       </div>
       <div className="flex gap-1.5 mt-8">

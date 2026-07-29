@@ -6,13 +6,22 @@ import Link from "next/link";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
 import { DeleteConfirmModal } from "@/components/ui/Modal";
+import { ErrorState } from "@/components/ui/ErrorState";
 import type { AdminUser } from "@/types";
 
 const border = "0.5px solid #E5E3DC";
 
+// Backend returns raw Mongoose documents ("_id", not "id"); normalize so
+// keys, links, and the disable/delete actions all get a real id.
+const normalizeUser = (raw: AdminUser & { _id?: string }): AdminUser => ({
+  ...raw,
+  id: raw.id ?? raw._id ?? "",
+});
+
 export default function AdminUsersPage() {
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("all");
   const [deleteTarget, setDeleteTarget] = useState<AdminUser | null>(null);
@@ -43,12 +52,25 @@ export default function AdminUsersPage() {
     }
   };
 
-  useEffect(() => {
+  const loadUsers = () => {
+    setLoading(true);
+    setError(null);
     api
-      .get<AdminUser[]>("/admin/users")
-      .then((r) => setUsers(r.data))
-      .catch(() => toast.error("Could not load users"))
+      .get<{ success: boolean; total: number; page: number; users: AdminUser[] }>(
+        "/admin/users"
+      )
+      .then((r) => setUsers(r.data.users.map(normalizeUser)))
+      .catch(() => {
+        setError(
+          "We couldn't load the user list. Please check your connection and try again."
+        );
+        toast.error("Could not load users");
+      })
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadUsers();
   }, []);
 
   const filtered = users.filter((u) => {
@@ -90,6 +112,11 @@ export default function AdminUsersPage() {
         </select>
       </div>
 
+      {error ? (
+        <div className="bg-white rounded-xl" style={{ border }}>
+          <ErrorState message={error} onRetry={loadUsers} />
+        </div>
+      ) : (
       <div className="bg-white rounded-xl overflow-hidden" style={{ border }}>
         <table className="w-full">
           <thead>
@@ -196,10 +223,13 @@ export default function AdminUsersPage() {
         </table>
         {!loading && filtered.length === 0 && (
           <div className="py-16 text-center">
-            <p className="text-[13px] font-sans font-light text-stone">No users match your search.</p>
+            <p className="text-[13px] font-sans font-light text-stone">
+              {users.length === 0 ? "No users found." : "No users match your search."}
+            </p>
           </div>
         )}
       </div>
+      )}
 
       <DeleteConfirmModal
         isOpen={deleteTarget !== null}

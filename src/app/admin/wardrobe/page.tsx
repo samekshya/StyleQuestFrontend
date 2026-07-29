@@ -3,23 +3,51 @@
 import React, { useEffect, useState } from "react";
 import { Search, Shirt } from "lucide-react";
 import api from "@/lib/api";
-import toast from "react-hot-toast";
 import type { WardrobeItem } from "@/types";
 
 const border = "0.5px solid #E5E3DC";
 
+// GET /admin/wardrobe items are catalogued across every user, so each one
+// carries the owning user's name/email (populated, or null if deleted).
+type AdminWardrobeItem = WardrobeItem & {
+  owner: { id: string; name: string; email: string } | null;
+};
+
 export default function AdminWardrobePage() {
-  const [items, setItems] = useState<WardrobeItem[]>([]);
+  const [items, setItems] = useState<AdminWardrobeItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("all");
 
   useEffect(() => {
-    api
-      .get<WardrobeItem[]>("/admin/wardrobe")
-      .then((r) => setItems(r.data))
-      .catch(() => toast.error("Could not load wardrobe items"))
-      .finally(() => setLoading(false));
+    // "ignore" guards against this effect firing twice for the same mount
+    // (React Strict Mode in dev re-runs effects once), so a stale response
+    // from the first run can't overwrite state set by the second, and the
+    // error path can't apply twice either.
+    let ignore = false;
+
+    const loadItems = async () => {
+      setLoading(true);
+      setError(false);
+      try {
+        const r = await api.get<{ success: boolean; count: number; items: AdminWardrobeItem[] }>(
+          "/admin/wardrobe"
+        );
+        if (ignore) return;
+        setItems(r.data.items ?? []);
+      } catch {
+        if (ignore) return;
+        setError(true);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    };
+
+    loadItems();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const filtered = items.filter((item) => {
@@ -61,6 +89,11 @@ export default function AdminWardrobePage() {
         </select>
       </div>
 
+      {error ? (
+        <p className="text-[13px] font-sans font-light text-stone text-center py-16">
+          Unable to load this data right now
+        </p>
+      ) : (
       <div className="grid grid-cols-5 gap-4">
         {loading
           ? Array.from({ length: 15 }).map((_, i) => (
@@ -84,14 +117,20 @@ export default function AdminWardrobePage() {
                 <div className="p-3">
                   <p className="font-serif italic text-[13px] text-obsidian truncate">{item.name}</p>
                   <p className="text-[11px] font-sans font-light text-stone mt-0.5">{item.category}</p>
+                  <p className="text-[11px] font-sans font-light text-stone/70 mt-1 truncate">
+                    {item.owner ? `${item.owner.name} · ${item.owner.email}` : "Owner deleted"}
+                  </p>
                 </div>
               </div>
             ))}
       </div>
+      )}
 
-      {!loading && filtered.length === 0 && (
+      {!error && !loading && filtered.length === 0 && (
         <div className="py-16 text-center">
-          <p className="text-[13px] font-sans font-light text-stone">No items match your search.</p>
+          <p className="text-[13px] font-sans font-light text-stone">
+            {items.length === 0 ? "No wardrobe items found." : "No items match your search."}
+          </p>
         </div>
       )}
     </div>

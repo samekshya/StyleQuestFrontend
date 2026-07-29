@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { RefreshCw, AlertCircle, Info, CheckCircle, AlertTriangle } from "lucide-react";
 import api from "@/lib/api";
 import toast from "react-hot-toast";
+import { ErrorState } from "@/components/ui/ErrorState";
 
 const border = "0.5px solid #E5E3DC";
 
@@ -17,6 +18,18 @@ interface LogEntry {
   meta?: string;
 }
 
+// Raw shape of AdminLog documents returned by GET /admin/logs. There is no
+// "level" field on the backend, so one is derived from severity/action below.
+interface RawAdminLog {
+  _id: string;
+  adminId?: { name?: string; email?: string } | string | null;
+  action: string;
+  targetType?: string;
+  severity?: "low" | "medium" | "high" | "critical";
+  details?: unknown;
+  createdAt: string;
+}
+
 const levelConfig: Record<LogLevel, { icon: React.ElementType; color: string; bg: string }> = {
   info: { icon: Info, color: "text-sapphire", bg: "bg-sapphire-light" },
   warn: { icon: AlertTriangle, color: "text-amber-600", bg: "bg-amber-50" },
@@ -24,17 +37,46 @@ const levelConfig: Record<LogLevel, { icon: React.ElementType; color: string; bg
   success: { icon: CheckCircle, color: "text-emerald", bg: "bg-emerald-light" },
 };
 
+const levelFromSeverity = (raw: RawAdminLog): LogLevel => {
+  if (raw.severity === "critical" || raw.severity === "high") return "error";
+  if (raw.severity === "medium") return "warn";
+  if (raw.action === "login_success") return "success";
+  return "info";
+};
+
+const normalizeLog = (raw: RawAdminLog): LogEntry => {
+  const actor =
+    raw.adminId && typeof raw.adminId === "object" ? raw.adminId.name : undefined;
+  const detailsText =
+    typeof raw.details === "string" ? raw.details : raw.details ? JSON.stringify(raw.details) : undefined;
+
+  return {
+    id: raw._id,
+    level: levelFromSeverity(raw),
+    message: `${raw.action.replace(/[-_]/g, " ")}${raw.targetType ? ` (${raw.targetType})` : ""}`,
+    timestamp: raw.createdAt,
+    meta: [actor, detailsText].filter(Boolean).join(" - ") || undefined,
+  };
+};
+
 export default function AdminLogsPage() {
   const [logs, setLogs] = useState<LogEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [levelFilter, setLevelFilter] = useState<LogLevel | "all">("all");
 
   const fetchLogs = () => {
     setLoading(true);
+    setError(null);
     api
-      .get<LogEntry[]>("/admin/logs")
-      .then((r) => setLogs(r.data))
-      .catch(() => toast.error("Could not load logs"))
+      .get<{ success: boolean; logs: RawAdminLog[] }>("/admin/logs")
+      .then((r) => setLogs(r.data.logs.map(normalizeLog)))
+      .catch(() => {
+        setError(
+          "We couldn't load the activity log. Please check your connection and try again."
+        );
+        toast.error("Could not load logs");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -94,13 +136,16 @@ export default function AdminLogsPage() {
               </div>
             </div>
           ))
+        ) : error ? (
+          <ErrorState message={error} onRetry={fetchLogs} />
         ) : filtered.length === 0 ? (
           <div className="py-16 text-center">
             <p className="text-[13px] font-sans font-light text-stone">No log entries.</p>
           </div>
         ) : (
           filtered.map((log, i) => {
-            const { icon: Icon, color, bg } = levelConfig[log.level];
+            // Defensive fallback: an unrecognised level should never crash the page.
+            const { icon: Icon, color, bg } = levelConfig[log.level] ?? levelConfig.info;
             return (
               <div
                 key={log.id}

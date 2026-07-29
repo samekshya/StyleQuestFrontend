@@ -21,6 +21,8 @@ import {
   Sparkles,
   Sun,
 } from "lucide-react";
+import { useWardrobe } from "@/hooks/useWardrobe";
+import type { WardrobeItem } from "@/types";
 
 type OccasionOption = {
   label: string;
@@ -135,7 +137,72 @@ const getClimateSummary = (climate: string) => {
   return `${climate} climate`;
 };
 
+/** Maps a packing section (tops/bottoms/...) to the WardrobeItem.category values used
+ * by the real wardrobe (see wardrobe/page.tsx's `categories` list). */
+const WARDROBE_CATEGORY_BY_SECTION: Record<string, string> = {
+  tops: "top",
+  bottoms: "bottom",
+  shoes: "shoes",
+  outerwear: "outerwear",
+  accessories: "accessory",
+};
+
+const GENERIC_KEYWORDS = new Set([
+  "top",
+  "bottom",
+  "bottoms",
+  "shoe",
+  "shoes",
+  "wear",
+  "casual",
+  "formal",
+  "evening",
+  "smart",
+  "knitwear",
+]);
+
+const getKeywords = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter((word) => word.length > 2 && !GENERIC_KEYWORDS.has(word));
+
+/** Finds the real wardrobe item that best matches a curated packing suggestion, so the
+ * packing list can show an actual photo of something the user owns instead of a generic
+ * glyph. Matches on category first, then on shared keywords (garment type, colour). */
+const findMatchingWardrobeItem = (
+  item: PackingItem,
+  sectionId: string,
+  wardrobeItems: WardrobeItem[],
+): WardrobeItem | undefined => {
+  const wardrobeCategory = WARDROBE_CATEGORY_BY_SECTION[sectionId];
+  const candidates = wardrobeItems.filter(
+    (candidate) => candidate.category.toLowerCase() === wardrobeCategory,
+  );
+  if (candidates.length === 0) return undefined;
+
+  const keywords = getKeywords(`${item.name} ${item.category}`);
+  if (keywords.length === 0) return undefined;
+
+  let bestMatch: WardrobeItem | undefined;
+  let bestScore = 0;
+  for (const candidate of candidates) {
+    const candidateKeywords = getKeywords(
+      `${candidate.name} ${candidate.colour ?? ""}`,
+    );
+    const score = keywords.filter((word) =>
+      candidateKeywords.includes(word),
+    ).length;
+    if (score > bestScore) {
+      bestScore = score;
+      bestMatch = candidate;
+    }
+  }
+  return bestMatch;
+};
+
 export default function PackingAssistantPage() {
+  const { items: wardrobeItems } = useWardrobe();
   const [destination, setDestination] = useState(initialTrip.destination);
   const [fromDate, setFromDate] = useState(initialTrip.fromDate);
   const [toDate, setToDate] = useState(initialTrip.toDate);
@@ -166,6 +233,23 @@ export default function PackingAssistantPage() {
       ),
     [],
   );
+
+  const itemImageByName = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const category of packingCategories) {
+      for (const item of category.items) {
+        const match = findMatchingWardrobeItem(
+          item,
+          category.id,
+          wardrobeItems,
+        );
+        if (match?.imageUrl) {
+          map.set(item.name, match.imageUrl);
+        }
+      }
+    }
+    return map;
+  }, [wardrobeItems]);
 
   const toggleOccasion = (label: string) => {
     setSelectedOccasions((current) =>
@@ -559,6 +643,7 @@ export default function PackingAssistantPage() {
                           <ul className="border-t-[0.5px] border-parchment px-5">
                             {category.items.map((item) => {
                               const isPacked = packedItems.has(item.name);
+                              const imageUrl = itemImageByName.get(item.name);
 
                               return (
                                 <li
@@ -586,12 +671,20 @@ export default function PackingAssistantPage() {
                                       />
                                     )}
                                   </button>
-                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-ivory">
-                                    <Package
-                                      className="h-4 w-4 text-stone"
-                                      strokeWidth={1.5}
-                                      aria-hidden="true"
-                                    />
+                                  <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-ivory">
+                                    {imageUrl ? (
+                                      <img
+                                        src={imageUrl}
+                                        alt={item.name}
+                                        className="h-full w-full object-cover"
+                                      />
+                                    ) : (
+                                      <Package
+                                        className="h-4 w-4 text-stone"
+                                        strokeWidth={1.5}
+                                        aria-hidden="true"
+                                      />
+                                    )}
                                   </div>
                                   <span
                                     className={`min-w-0 flex-1 text-[13px] font-light ${

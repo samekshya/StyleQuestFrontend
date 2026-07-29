@@ -3,23 +3,53 @@
 import React, { useEffect, useState } from "react";
 import { Star, ChevronDown, ChevronUp } from "lucide-react";
 import api from "@/lib/api";
-import toast from "react-hot-toast";
 import type { Feedback } from "@/types";
 
 const border = "0.5px solid #E5E3DC";
 
+// GET /admin/feedback catalogues feedback across every user, so each entry
+// carries the submitting user's name/email and the related outfit's name
+// (populated, or null if the user/outfit was since deleted).
+interface AdminFeedback extends Feedback {
+  owner: { id: string; name: string; email: string } | null;
+  outfit: { id: string; name: string } | null;
+}
+
 export default function AdminFeedbackPage() {
-  const [feedbacks, setFeedbacks] = useState<Feedback[]>([]);
+  const [feedbacks, setFeedbacks] = useState<AdminFeedback[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [filter, setFilter] = useState<number | "all">("all");
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   useEffect(() => {
-    api
-      .get<Feedback[]>("/admin/feedback")
-      .then((r) => setFeedbacks(r.data))
-      .catch(() => toast.error("Could not load feedback"))
-      .finally(() => setLoading(false));
+    // "ignore" guards against this effect firing twice for the same mount
+    // (React Strict Mode in dev re-runs effects once), so a stale response
+    // from the first run can't overwrite state set by the second, and the
+    // error path can't apply twice either.
+    let ignore = false;
+
+    const loadFeedback = async () => {
+      setLoading(true);
+      setError(false);
+      try {
+        const r = await api.get<{ success: boolean; count: number; feedback: AdminFeedback[] }>(
+          "/admin/feedback"
+        );
+        if (ignore) return;
+        setFeedbacks(r.data.feedback ?? []);
+      } catch {
+        if (ignore) return;
+        setError(true);
+      } finally {
+        if (!ignore) setLoading(false);
+      }
+    };
+
+    loadFeedback();
+    return () => {
+      ignore = true;
+    };
   }, []);
 
   const avgRating =
@@ -56,6 +86,11 @@ export default function AdminFeedbackPage() {
         ))}
       </div>
 
+      {error ? (
+        <p className="text-[13px] font-sans font-light text-stone text-center py-16">
+          Unable to load this data right now
+        </p>
+      ) : (
       <div className="space-y-3">
         {loading
           ? Array.from({ length: 5 }).map((_, i) => (
@@ -83,6 +118,10 @@ export default function AdminFeedbackPage() {
                     </div>
                     <p className="text-[12px] font-sans font-light text-stone mt-0.5 truncate">
                       {fb.comment || "No comment provided."}
+                    </p>
+                    <p className="text-[11px] font-sans font-light text-stone/70 mt-1 truncate">
+                      {fb.owner ? `${fb.owner.name} · ${fb.owner.email}` : "Owner deleted"}
+                      {fb.outfit ? ` on ${fb.outfit.name}` : ""}
                     </p>
                   </div>
                   <div className="text-right flex-shrink-0">
@@ -119,10 +158,13 @@ export default function AdminFeedbackPage() {
               </div>
             ))}
       </div>
+      )}
 
-      {!loading && filtered.length === 0 && (
+      {!error && !loading && filtered.length === 0 && (
         <div className="py-16 text-center">
-          <p className="text-[13px] font-sans font-light text-stone">No feedback at this rating.</p>
+          <p className="text-[13px] font-sans font-light text-stone">
+            {feedbacks.length === 0 ? "No feedback yet." : "No feedback at this rating."}
+          </p>
         </div>
       )}
     </div>

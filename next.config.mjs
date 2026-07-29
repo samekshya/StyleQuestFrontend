@@ -24,7 +24,8 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-eval' 'unsafe-inline'", // Next.js requires these
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "img-src 'self' data: blob: https://res.cloudinary.com",
+      // images.pexels.com: demo/seed wardrobe photos (placeholders, not real Cloudinary uploads)
+      "img-src 'self' data: blob: https://res.cloudinary.com https://images.pexels.com",
       "font-src 'self' https://fonts.gstatic.com",
       `connect-src 'self' http://localhost:5000 ${apiHost} https://accounts.google.com https://*.googleapis.com`,
       "frame-ancestors 'none'",

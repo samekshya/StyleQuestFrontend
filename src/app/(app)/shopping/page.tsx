@@ -1,8 +1,16 @@
 import {
   ExternalLink,
-  HelpCircle,
   Sparkles,
 } from "lucide-react";
+import { resolveStockImage, type ItemCategory } from "@/lib/stockImageMatch";
+
+const CATEGORY_HINTS: Record<string, ItemCategory> = {
+  Top: "top",
+  Bottom: "bottom",
+  Shoes: "shoes",
+  Outerwear: "outerwear",
+  Accessory: "accessory",
+};
 
 const recommendations = [
   {
@@ -47,7 +55,12 @@ const recommendations = [
     explanation:
       "Clean white sneakers are missing from your casual outfit combinations.",
   },
-];
+].map((item) => ({
+  ...item,
+  // Demo-only placeholder (not a real Cloudinary upload): these are hypothetical items the
+  // user doesn't own yet, so there's no WardrobeItem to source a photo from.
+  imageUrl: resolveStockImage(item.name, CATEGORY_HINTS[item.category]),
+}));
 
 const budgetOptions = [
   {
@@ -125,18 +138,12 @@ export default function ShoppingAssistantPage() {
                   </span>
                 </div>
 
-                <div
-                  className="mt-5 flex h-40 items-center justify-center rounded-xl bg-ivory"
-                  role="img"
-                  aria-label={`${item.name} image placeholder`}
-                >
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full border-[0.5px] border-parchment bg-white/60">
-                    <HelpCircle
-                      className="h-8 w-8 text-stone"
-                      strokeWidth={1.25}
-                      aria-hidden="true"
-                    />
-                  </div>
+                <div className="mt-5 h-40 overflow-hidden rounded-xl bg-ivory">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="h-full w-full object-cover"
+                  />
                 </div>
 
                 <div className="mt-5">

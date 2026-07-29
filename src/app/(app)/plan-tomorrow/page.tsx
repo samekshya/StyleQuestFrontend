@@ -44,8 +44,8 @@ export default function PlanTomorrowPage() {
 
   useEffect(() => {
     api
-      .get<Weather>("/planning/weather")
-      .then((r) => setWeather(r.data))
+      .get<{ success: boolean; weather: Weather }>("/planning/weather")
+      .then((r) => setWeather(r.data.weather))
       .catch(() => setWeather(null));
   }, []);
 
@@ -60,11 +60,11 @@ export default function PlanTomorrowPage() {
     setLoading(true);
     setAccepted(false);
     try {
-      const r = await api.post<Outfit>("/outfits/generate", {
-        occasion,
-        weather: weather?.condition,
-      });
-      setSuggestion(r.data);
+      const r = await api.post<{ success: boolean; outfit: Outfit }>(
+        "/outfits/generate",
+        { occasion }
+      );
+      setSuggestion(r.data.outfit);
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
@@ -75,7 +75,13 @@ export default function PlanTomorrowPage() {
   const handleAccept = async () => {
     if (!suggestion) return;
     try {
-      await api.post("/plan/tomorrow", { outfitId: suggestion.id, occasion });
+      const tomorrow = new Date();
+      tomorrow.setDate(tomorrow.getDate() + 1);
+      await api.post("/planning", {
+        outfitId: suggestion.id,
+        occasion,
+        date: tomorrow.toISOString(),
+      });
       setAccepted(true);
       toast.success("Outfit planned for tomorrow");
     } catch {

@@ -6,10 +6,10 @@ import {
   CalendarDays,
   Check,
   Cloud,
-  Shirt,
   Sparkles,
   Tag,
 } from "lucide-react";
+import { resolveStockImage } from "@/lib/stockImageMatch";
 
 type EventStatus = "upcoming" | "past";
 
@@ -27,6 +27,7 @@ type OutfitSuggestion = {
   name: string;
   tags: string[];
   description: string;
+  imageUrl: string;
 };
 
 const occasionOptions = [
@@ -67,7 +68,7 @@ const initialEvents: StyleEvent[] = [
   },
 ];
 
-const outfitSuggestions: OutfitSuggestion[] = [
+const outfitSuggestionBases: Omit<OutfitSuggestion, "imageUrl">[] = [
   {
     id: "refined-layers",
     name: "Refined layers",
@@ -90,6 +91,13 @@ const outfitSuggestions: OutfitSuggestion[] = [
       "Soft layering adds depth while the clean footwear keeps the outfit current and versatile.",
   },
 ];
+
+const outfitSuggestions: OutfitSuggestion[] = outfitSuggestionBases.map((outfit) => ({
+  ...outfit,
+  // Demo-only placeholder: these are hypothetical AI-suggested combinations, not a real
+  // saved Outfit, so there's no photo to source. Uses the first tag as the hero garment.
+  imageUrl: resolveStockImage(outfit.tags[0]),
+}));
 
 const formatDate = (value: string) =>
   new Intl.DateTimeFormat("en-GB", {
@@ -425,15 +433,11 @@ export default function CalendarEventsPage() {
                             : "border-parchment"
                         }`}
                       >
-                        <div
-                          className="flex h-24 w-full shrink-0 items-center justify-center rounded-lg bg-ivory sm:w-20"
-                          role="img"
-                          aria-label={`${outfit.name} outfit image placeholder`}
-                        >
-                          <Shirt
-                            className="h-8 w-8 text-stone"
-                            strokeWidth={1.25}
-                            aria-hidden="true"
+                        <div className="h-24 w-full shrink-0 overflow-hidden rounded-lg bg-ivory sm:w-20">
+                          <img
+                            src={outfit.imageUrl}
+                            alt={outfit.name}
+                            className="h-full w-full object-cover"
                           />
                         </div>
 

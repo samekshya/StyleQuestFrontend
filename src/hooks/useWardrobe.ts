@@ -22,10 +22,10 @@ export const useWardrobe = () => {
       if (filters?.category) params.append("category", filters.category);
       if (filters?.occasion) params.append("occasion", filters.occasion);
       if (filters?.search) params.append("search", filters.search);
-      const response = await api.get<WardrobeItem[]>(
+      const response = await api.get<{ success: boolean; count: number; items: WardrobeItem[] }>(
         `/wardrobe?${params.toString()}`
       );
-      setItems(response.data);
+      setItems(response.data.items);
     } catch {
       setError("Failed to load wardrobe items");
     } finally {
@@ -36,14 +36,18 @@ export const useWardrobe = () => {
   const addItem = async (item: Partial<WardrobeItem> | FormData) => {
     try {
       const isFormData = item instanceof FormData;
-      const response = await api.post<WardrobeItem>("/wardrobe", item, {
-        headers: isFormData
-          ? { "Content-Type": "multipart/form-data" }
-          : undefined,
-      });
-      setItems((prev) => [response.data, ...prev]);
+      const response = await api.post<{ success: boolean; item: WardrobeItem }>(
+        "/wardrobe",
+        item,
+        {
+          headers: isFormData
+            ? { "Content-Type": "multipart/form-data" }
+            : undefined,
+        }
+      );
+      setItems((prev) => [response.data.item, ...prev]);
       toast.success("Added to your wardrobe");
-      return response.data;
+      return response.data.item;
     } catch {
       toast.error("Failed to add item");
       throw new Error("Failed to add item");
