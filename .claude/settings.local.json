@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "PowerShell(npm install -D @types/js-cookie 2>&1)"
-    ]
-  }
-}
